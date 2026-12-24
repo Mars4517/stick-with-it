@@ -1,5 +1,5 @@
 'use strict';
-const REMINDERS = false; // Off since 2026-12-24: Mars wanted the app without them. On needs the small server in server/ to be online.
+const REMINDERS = false; // Off since 2026-12-24. On needs the small server in server/ to be online.
 // Morning reminders. A phone cannot wake a web app by itself, so a small server (server/worker.js) gives a nudge at the right minute.
 // The server only gets the days and times. What the reminder says is put together on this phone (sw.js reads it from the cache),
 // so no workout ever leaves the phone.
