@@ -453,7 +453,7 @@ const VIEWS = {
 
   edit() {
     const w = cur(), isNew = opened === 'new', close = tooClose(w);
-    const lines = w.items.map(x => `<div class="row"><button class="line" data-act="item" data-arg="${x.k}">${still(x.ex)}<span><b>${named(x.ex)}</b><small>${how2(x)}</small></span></button><button class="grip" aria-label="Drag to move ${esc(EX[x.ex].name)}">${icon('grip')}</button></div>`).join('');
+    const lines = w.items.map(x => `<div class="row"><button class="line" data-act="item" data-arg="${x.k}">${still(x.ex)}<span><b>${named(x.ex)}</b><small>${EX[x.ex].off ? "Can't be done on your machine" : how2(x)}</small></span></button><button class="grip" aria-label="Drag to move ${esc(EX[x.ex].name)}">${icon('grip')}</button></div>`).join('');
     return `<div class="top">${isNew ? btn('cancelnew', 'Cancel', 'link') : btn('tab', 'Back', 'link', 'home')}${isNew ? '<b>New workout</b><span class="link"></span>' : btn('sheet', 'More', 'link', 'more')}</div>
       <input class="name" data-set="name" maxlength="30" aria-label="Name of this workout" value="${esc(w.name)}" placeholder="${isNew && !w.items.length ? 'Give it a name' : esc(nameFor(w.items))}" enterkeyhint="done" autocomplete="off">
       <h2 class="gap">Exercises</h2>${lines ? `<div class="lines moving">${lines}</div>` : '<p class="dim">Pick them from the list, with your own sets, reps and weights.</p>'}
@@ -543,7 +543,7 @@ function exerciseList() {
   const p = view === 'pick' ? picking : null, act = !p ? 'how' : p.swap ? 'swapto' : 'choose', got = p && p.chosen || [], q = bare(search).filter(Boolean);
   const hit = id => { const all = bare([EX[id].name, EX[id].note, EX[id].feel, EX[id].group, ...EX[id].aka].join(' ')); return q.every(w => all.some(x => x.startsWith(w))); };
   const html = groups().filter(g => filter === 'all' || g[0] === filter).map(([g, name]) => {
-    const ids = Object.keys(EX).filter(id => EX[id].group === g && hit(id) && (g !== 'own' || S.own.some(o => o.id === id && !o.gone)));
+    const ids = Object.keys(EX).filter(id => EX[id].group === g && !EX[id].off && hit(id) && (g !== 'own' || S.own.some(o => o.id === id && !o.gone)));
     return ids.length ? `<h2 class="gap">${name}</h2><div class="lines">${ids.map(id => !p ? line(id, EX[id].feel, act, id) : `<div class="line"><button class="look" data-act="how" data-arg="${id}" aria-label="How to: ${title(id)}">${still(id)}<i>?</i></button><button data-act="${act}" data-arg="${id}"><span><b>${named(id)}</b><small>${EX[id].feel}</small></span>${act === 'choose' ? `<em class="pickdot ${got.includes(id) ? 'on' : ''}">${got.includes(id) ? got.indexOf(id) + 1 : '+'}</em>` : ''}</button></div>`).join('')}</div>` : '';
   }).join('');
   return (html || '<p class="dim gap">Nothing found with that name.</p>') + btn('newown', '+ Make my own exercise', 'second dash');
@@ -564,7 +564,7 @@ const SHEETS = {
       ${e.time ? `<div class="pair">${dial('imins', 'Minutes', x.mins, x.sets > 1 ? 'each round' : 'in total', 1, 90)}${dial('isets', 'Rounds', x.sets, x.sets > 1 ? '1 min rest' : 'no rest', 1, 12)}</div>`
       : `<div class="pair">${dial('isets', 'Sets', x.sets, 'with a rest', 1, 6)}${x.reps ? dial('ireps', 'Reps', x.r, each(x.ex), 1, 50) : maxBox('as many as you can')}</div>
       <div class="pair">${e.body ? '' : dial('iw', 'Plates', x.w, kg(x.w), 1, S.plates)}<button class="dial until ${x.reps ? '' : 'on'}" role="switch" aria-checked="${!x.reps}" data-act="iuntil" data-arg=""><b>Until rest</b><span>${x.reps ? 'no fixed reps' : 'on'}</span></button></div>`}
-      <input data-set="note" data-ex="${x.ex}" maxlength="80" aria-label="Your own note" placeholder="Your own note, like: seat on 3" value="${esc(S.notes[x.ex] || '')}" enterkeyhint="done" autocomplete="off">
+      <input data-set="note" data-ex="${x.ex}" maxlength="80" aria-label="Your own note" placeholder="${EX[x.ex].dumb ? "Your own note, like: 5 kg each" : "Your own note, like: seat on 3"}" value="${esc(S.notes[x.ex] || '')}" enterkeyhint="done" autocomplete="off">
       <div class="three">${btn('moveitem', 'Move up', 'second', -1)}${btn('moveitem', 'Move down', 'second', 1)}${btn('dropitem', 'Remove')}</div>${next ? btn('nextitem', `Next<small>${title(next.ex)}</small>`, 'big') : btn('close', 'Done', 'big')}`;
   },
   how({ id }) {
@@ -577,7 +577,7 @@ const SHEETS = {
       ${view === 'exercises' ? btn('addto', '+ Add to a workout', 'second', id) + (e.own ? btn('dropown', 'Delete this exercise', 'second bad', id) : '') : ''}${sheet.from ? btn('unhow', 'Back', 'big') : view === 'pick' && picking.chosen ? btn('take', got ? 'Leave it out' : 'Add this one', 'big', id) : btn('close', 'Got it', 'big')}`;
   },
   own({ kind, text }) {
-    return `<h2>Your own exercise</h2><p class="dim">For anything that is not in the list, like push-ups.</p><input data-set="ownname" maxlength="40" aria-label="Name of the exercise" placeholder="Name" value="${esc(text)}" enterkeyhint="done" autocomplete="off">
+    return `<h2>Your own exercise</h2><p class="dim">For anything that is not in the list, like planks.</p><input data-set="ownname" maxlength="40" aria-label="Name of the exercise" placeholder="Name" value="${esc(text)}" enterkeyhint="done" autocomplete="off">
       <p class="label">How do you count it?</p>${chips('ownkind', [['body', 'Reps'], ['plates', 'Reps and plates'], ['time', 'Minutes']], kind)}${btn('saveown', 'Save it', 'big')}`;
   },
   addto({ id }) {
@@ -602,7 +602,7 @@ const SHEETS = {
       ${choice('hard', 'Too hard', 'Next time ' + changeText(s, easier(s)))}${choice('easy', 'Too easy', 'Next time ' + changeText(s, harder(s)))}${choice('good', 'Just right', 'Same again next time', 'big')}`;
   },
   swap() {
-    const s = step(), has = S.active.steps.map(x => x.ex), like = EX[s.ex].like.filter(id => !has.includes(id));
+    const s = step(), has = S.active.steps.map(x => x.ex), like = EX[s.ex].like.filter(id => !has.includes(id) && !EX[id].off);
     return `<h2>Swap ${low(title(s.ex))}</h2><p class="dim">Machine can't do it, or it hurts? ${like.length ? 'These train about the same muscles.' : 'Nothing else here is much like it, so pick any other or skip it.'}</p>
       <div class="lines">${like.map(id => line(id, EX[id].gear, 'swapto', id)).join('')}</div>
       ${itemOf(s) ? toggle('always', sheet.always, 'Do this every time', 'Not only today') : ''}${btn('pickswap', 'Show all exercises')}${btn('skip', 'Skip it today')}`;
