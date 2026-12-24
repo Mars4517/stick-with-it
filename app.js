@@ -458,7 +458,7 @@ const VIEWS = {
       <input class="name" data-set="name" maxlength="30" aria-label="Name of this workout" value="${esc(w.name)}" placeholder="${isNew && !w.items.length ? 'Give it a name' : esc(nameFor(w.items))}" enterkeyhint="done" autocomplete="off">
       <h2 class="gap">Exercises</h2>${lines ? `<div class="lines moving">${lines}</div>` : '<p class="dim">Pick them from the list, with your own sets, reps and weights.</p>'}
       ${btn('add', '+ Add exercises', lines ? 'second' : 'second go')}
-      ${lines ? '' : `<p class="label">Or start from a ready-made one</p>${chips('fill', READY.map(d => [d.id, d.name]), '')}${btn('go', 'Paste one from the chat', 'second', 'paste')}`}
+      ${lines ? '' : `<p class="label">Or start from a ready-made one</p><div class="all">${chips('fill', READY.map(d => [d.id, d.name]), '')}</div>${btn('go', 'Paste one from the chat', 'second', 'paste')}`}
       ${!lines ? '' : `<h2 class="gap">Days</h2><div class="week pick">${WEEK.map((n, d) => `<button data-act="day" data-arg="${d}" class="${w.days.includes(d) ? 'on' : ''}" aria-pressed="${w.days.includes(d)}" aria-label="${n}">${n[0]}</button>`).join('')}</div>
       <p class="tip">${w.days.length ? w.days.length === 7 ? 'Every day.' : `Every ${and(w.days.map(d => WEEK[d]))}.` : 'No fixed days: start it whenever you like.'}</p>${close ? `<p class="tip">${close}</p>` : ''}
       ${REMINDERS ? `<div class="card">${toggle('remind', w.remind, 'Remind me in the morning', `<span id="remindtext">${remindText(w)}</span>`)}${w.remind ? `<input type="time" data-set="remind" aria-label="Time of the reminder" value="${w.remind}">` : ''}</div>` : ''}`}

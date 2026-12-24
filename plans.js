@@ -96,8 +96,9 @@ const CARDIO = {
 };
 
 const READY = [
-  { id: 'legs', name: 'Leg day', about: 'Only legs, all of them', items: [['squat', 3, 10], ['rdl', 3, 10], ['legext', 3, 12], ['legcurl', 3, 10], ['kickback', 3, 12], ['calf', 3, 12]] },
   { id: 'upper', name: 'Upper body', about: 'Chest, back and shoulders', items: [['chestpress', 3, 10], ['pulldown', 3, 10], ['row', 3, 10], ['pecfly', 3, 12], ['lateral', 3, 12], ['reardelt', 3, 12]] },
+  { id: 'legs', name: 'Leg day', about: 'Only legs, all of them', items: [['squat', 3, 10], ['rdl', 3, 10], ['legext', 3, 12], ['legcurl', 3, 10], ['kickback', 3, 12], ['calf', 3, 12]] },
+  { id: 'arms', name: 'Arm day', about: 'Biceps, triceps, forearms', items: [['preacher', 3, 10], ['pushdown', 3, 10], ['cablecurl', 3, 10], ['overhead', 3, 10], ['reversecurl', 3, 12], ['wristcurl', 3, 12]] },
   { id: 'lower', name: 'Lower body', about: 'Mostly core, with backside and thighs', items: [['pullthrough', 3, 12], ['squat', 3, 12], ['crunch', 3, 12], ['kneeraise', 3, 10], ['twistraise', 3, 10]] },
   { id: 'full', name: 'Full body', about: 'A bit of everything', items: [['squat', 3, 10], ['chestpress', 3, 10], ['pulldown', 3, 10], ['legcurl', 3, 10], ['lateral', 3, 12], ['crunch', 3, 12]] },
   { id: 'push', name: 'Push day', about: 'Chest, shoulders, triceps', items: [['chestpress', 3, 10], ['pecfly', 3, 12], ['lateral', 3, 12], ['pushdown', 3, 10], ['overhead', 3, 10]] },
@@ -105,6 +106,5 @@ const READY = [
   { id: 'chest', name: 'Chest', about: 'With triceps', items: [['chestpress', 3, 10], ['pecfly', 3, 12], ['pushdown', 3, 10], ['overhead', 3, 10]] },
   { id: 'back', name: 'Back', about: 'Sides, middle and top', items: [['pulldown', 3, 10], ['row', 3, 10], ['closepull', 3, 10], ['straightarm', 3, 12], ['shrug', 3, 12]] },
   { id: 'shoulders', name: 'Shoulders', about: 'Front, side and back', items: [['lateral', 3, 12], ['reardelt', 3, 12], ['frontraise', 3, 12], ['shrug', 3, 12]] },
-  { id: 'arms', name: 'Arm day', about: 'Biceps, triceps, forearms', items: [['preacher', 3, 10], ['pushdown', 3, 10], ['cablecurl', 3, 10], ['overhead', 3, 10], ['reversecurl', 3, 12], ['wristcurl', 3, 12]] },
   { id: 'abs', name: 'Abs', about: 'Short, any day', items: [['crunch', 3, 12], ['kneeraise', 3, 10], ['twistraise', 3, 10]] },
 ];
