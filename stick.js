@@ -26,6 +26,7 @@ const STICK = (() => {
   const BASE = { hip: [0, 89], lean: 2, bend: 0, head: 0, shrug: 0, turn: 0, twist: 0, leg: { f: [0, 4, 11], toe: 0 }, arm: { u: [2, 9], f: [12, 5] } };
   const P = (...p) => Object.assign({}, BASE, ...p);
   const SIT = { hip: [0, 50], lean: -5, leg: { f: [44, 4, 12], toe: 0 } };
+  const SITFRONT = { hip: [12, 50], lean: -5, leg: { f: [54, 4, 12], toe: 0 } }; // on the front half of the seat, under the high pulley
   const HANG = { hip: [0, 100], lean: 0, arm: { u: [0, 14], f: [88, 4] } };
   const onHip = { h: [3, 94, 20], pole: [-.3, 0, 1] };
 
@@ -48,15 +49,15 @@ const STICK = (() => {
       a: P({ hip: [1, 120], lean: 2, arm: { h: [2, 108, 22], pole: [-1, .1, .12] }, leg: { t: [4, 3], k: [-70, 0], toe: 30 } }),
       b: P({ hip: [2, 90], lean: 5, arm: { h: [2, 108, 22], pole: [-1, .1, .12] }, leg: { t: [4, 3], k: [-70, 0], toe: 30 } }) },
 
-    pulldown: { at: 62, face: 180, cam: [34, 12], work: ['lats', 'biceps'], gear: ['seat'], cable: ['high', 'hands'], grip: 'long',
-      a: P(SIT, { lean: -3, arm: { h: [11, 152, 29], pole: [-.2, -1, .5] } }),
-      b: P(SIT, { lean: -13, arm: { h: [6, 92, 29], pole: [-.4, -1, .5] } }) },
+    pulldown: { at: 42, face: 0, reach: 84, cam: [34, 12], work: ['lats', 'biceps'], gear: ['seat', 'back'], cable: ['high', 'hands'], grip: 'long',
+      a: P(SITFRONT, { lean: -3, arm: { h: [23, 152, 29], pole: [-.2, -1, .5] } }),
+      b: P(SITFRONT, { lean: -12, arm: { h: [18, 92, 29], pole: [-.4, -1, .5] } }) },
     vpulldown: { at: 62, face: 180, cam: [34, 12], work: ['lats', 'biceps'], gear: ['seat'], cable: ['high', 'hands'], grip: 'v',
       a: P(SIT, { lean: -2, arm: { h: [13, 153, 5], pole: [.2, -1, .4] } }),
       b: P(SIT, { lean: -14, arm: { h: [7, 91, 5], pole: [0, -1, .25] } }) },
-    closepull: { at: 62, face: 180, cam: [34, 12], work: ['lats', 'biceps'], gear: ['seat'], cable: ['high', 'hands'], grip: 'long',
-      a: P(SIT, { lean: -2, arm: { h: [12, 154, 17], pole: [.2, -1, .2] } }),
-      b: P(SIT, { lean: -13, arm: { h: [7, 91, 17], pole: [-.2, -1, .2] } }) },
+    closepull: { at: 42, face: 0, reach: 84, cam: [34, 12], work: ['lats', 'biceps'], gear: ['seat', 'back'], cable: ['high', 'hands'], grip: 'long',
+      a: P(SITFRONT, { lean: -3, arm: { h: [24, 154, 17], pole: [.2, -1, .2] } }),
+      b: P(SITFRONT, { lean: -12, arm: { h: [19, 91, 17], pole: [-.2, -1, .2] } }) },
     straightarm: { at: 104, face: 180, cam: [22, 9], work: ['lats'], cable: ['high', 'hands'], grip: 'bar',
       a: P({ hip: [-5, 87], lean: 16, arm: { u: [112, 4], f: [118, 0] } }),
       b: P({ hip: [-5, 87], lean: 12, arm: { u: [0, 4], f: [8, 0] } }) },
@@ -112,7 +113,7 @@ const STICK = (() => {
       a: P(SIT, { lean: 40, head: 10, arm: { h: [50, 57, 13], pole: [-1, -.6, .1], wrist: -58 } }),
       b: P(SIT, { lean: 40, head: 10, arm: { h: [50, 57, 13], pole: [-1, -.6, .1], wrist: 48 } }) },
 
-    pushdown: { at: 82, face: 180, cam: [22, 9], work: ['triceps'], cable: ['high', 'hands'], grip: 'bar',
+    pushdown: { at: 82, face: 180, cam: [22, 9], work: ['triceps'], cable: ['high', 'hands'], grip: 'long',
       a: P({ lean: 7, arm: { u: [6, 2], f: [112, -4] } }),
       b: P({ lean: 7, arm: { u: [4, 2], f: [10, -2] } }) },
     overhead: { at: 80, face: 0, cam: [22, 9], work: ['triceps'], cable: ['high', 'hands'], grip: 'v',
@@ -155,6 +156,9 @@ const STICK = (() => {
     splitsquat: { at: 60, face: 0, cam: [28, 10], one: 'R', work: ['quads', 'glutes'], first: 'down',
       a: P({ hip: [0, 80], lean: 4, legR: { f: [32, 4, 9], toe: 0 }, legL: { f: [-38, 14, 9], toe: 58 }, arm: { u: [2, 9], f: [4, 5] } }),
       b: P({ hip: [0, 48], lean: 8, legR: { f: [32, 4, 9], toe: 0 }, legL: { f: [-38, 14, 9], toe: 58 }, arm: { u: [2, 9], f: [4, 5] } }) },
+    onedl: { at: 60, face: 0, cam: [22, 9], one: 'R', work: ['hams', 'glutes'], first: 'down',
+      a: P({ hip: [0, 88], lean: 2, legR: { f: [0, 4, 7], toe: 0 }, legL: { t: [-6, 3], k: [-14, 2], toe: 0 }, arm: { u: [2, 7], f: [6, 4] } }),
+      b: P({ hip: [-12, 86], lean: 74, head: -10, legR: { f: [0, 4, 7], toe: 0 }, legL: { t: [-74, 3], k: [-80, 2], toe: 10 }, arm: { u: [3, 6], f: [7, 3] } }) },
     calfone: { at: 92, face: 180, cam: [22, 9], loop: 'hold', one: 'L', work: ['calves'], gear: ['holdseat'], lift: .01,
       a: P({ lean: 8, arm: { h: [36, 94, 15], pole: [-.6, -1, .4] }, legL: { f: [0, 4, 6], toe: 0 }, legR: { t: [12, 3], k: [-62, 2], toe: 10 } }),
       b: P({ hip: [6, 101], lean: 8, arm: { h: [36, 94, 15], pole: [-.6, -1, .4] }, legL: { f: [5.4, 16, 6], toe: 48 }, legR: { t: [12, 3], k: [-62, 2], toe: 10 } }) },
@@ -165,7 +169,7 @@ const STICK = (() => {
     pikepush: { at: 60, face: 0, cam: [22, 12], work: ['frontdelt', 'sidedelt', 'triceps'], gear: ['mat'], mat: [-68, 92], first: 'down',
       a: P({ hip: [-2, 85], lean: 131, head: 30, leg: { f: [-46, 14, 9], toe: 58 }, arm: { h: [66, 2.5, 21], pole: [-1, .6, .9] } }),
       b: P({ hip: [8, 78], lean: 145, head: 34, leg: { f: [-46, 14, 9], toe: 58 }, arm: { h: [66, 2.5, 21], pole: [-1, .6, .9] } }) },
-    wristpush: { at: 82, face: 180, cam: [22, 9], work: ['forearm'], cable: ['high', 'hands'], grip: 'bar',
+    wristpush: { at: 82, face: 180, cam: [22, 9], work: ['forearm'], cable: ['high', 'hands'], grip: 'long',
       a: P({ lean: 5, arm: { h: [27, 98, 15], pole: [-1, -.6, .1], wrist: 42 } }),
       b: P({ lean: 5, arm: { h: [27, 98, 15], pole: [-1, -.6, .1], wrist: -52 } }) },
     bwsquat: { at: 60, face: 0, cam: [28, 10], work: ['quads', 'glutes'], first: 'down',
@@ -345,7 +349,8 @@ const STICK = (() => {
 
   /* ---------- Drawing ---------- */
 
-  const HIGHPULLEY = [48, 205, 0], LOWPULLEY = [14, 10, 0], TOWER = [-6, 0, 0];
+  const highPulley = f => [f.reach || 48, 205, 0], // reach = how far it sticks out
+     LOWPULLEY = [14, 10, 0], TOWER = [-6, 0, 0];
   const frames = {}; // how each exercise fits in its picture, worked out once
 
   function camera(f, W, H, o) {
@@ -369,7 +374,7 @@ const STICK = (() => {
       if (f.grip === 'long') { put(w([j.hands[0], j.hands[1], 52])); put(w([j.hands[0], j.hands[1], -52])); }
     }
     if (!mini) {
-      if (hasTower(f)) { put([-24, 0, 0]); put([10, f.top || (f.cable && f.cable[0] === 'high' ? 214 : 178), 0]); if (f.cable && f.cable[0] === 'high') put([54, 212, 0]); }
+      if (hasTower(f)) { put([-24, 0, 0]); put([10, f.top || (f.cable && f.cable[0] === 'high' ? 214 : 178), 0]); if (f.cable && f.cable[0] === 'high') put([(f.reach || 48) + 6, 212, 0]); }
       if (f.gear) { if (f.gear.includes('bag')) { put([f.at + 124, 60, 0]); put([f.at + 124, 190, 0]); } if (f.gear.includes('dipbars') || f.gear.includes('armpads')) { put([f.at - 30, 0, 30]); put([f.at + 34, 0, -30]); } }
       box[2] = Math.min(box[2], cam.raw([f.at, 0, 30], cam.yaw, cam.tilt)[1]);
     }
@@ -405,7 +410,7 @@ const STICK = (() => {
 
     // Weight tower
     const end = f.cable && (f.cable[1] === 'neck' ? add(j.neck, j.fw, -5) : j[f.cable[1]]);
-    const pulley = f.cable && (f.cable[0] === 'high' ? HIGHPULLEY : f.cable[0] === 'low' ? LOWPULLEY : f.cable[0]);
+    const pulley = f.cable && (f.cable[0] === 'high' ? highPulley(f) : f.cable[0] === 'low' ? LOWPULLEY : f.cable[0]);
     if (hasTower(f) && !o.mini) {
       let up = (f.lift || 0) * now.k;
       if (f.cable) {
@@ -426,7 +431,7 @@ const STICK = (() => {
         ctx.strokeStyle = COL.hold; ctx.lineWidth = 3 * S; ctx.beginPath(); ctx.moveTo(X + 2 * S, y); ctx.lineTo(X + 20 * S, y); ctx.stroke();
         ctx.fillStyle = COL.hold; ctx.beginPath(); ctx.arc(X + 20 * S, y, 3.4 * S, 0, 7); ctx.fill();
       });
-      if (f.cable && f.cable[0] === 'high') line([to([-6, 211, 0]), to([48, 213, 0])], COL.frame, 6);
+      if (f.cable && f.cable[0] === 'high') line([to([-6, 211, 0]), to([f.reach || 48, 213, 0])], COL.frame, 6);
     }
     if (f.cable) {
       const e = to(w(end)), q = to(pulley);
@@ -445,7 +450,7 @@ const STICK = (() => {
     }
     if (f.grip === 'bar' || f.grip === 'long') {
       const half = f.grip === 'long' ? 50 : 27, y = j.hands, pts = f.grip === 'long'
-        ? [[y[0], y[1] - 7, -half - 5], [y[0], y[1], -half + 8], [y[0], y[1], half - 8], [y[0], y[1] - 7, half + 5]] : [[y[0], y[1], -half], [y[0], y[1], half]];
+        ? [[y[0], y[1], -half - 5], [y[0], y[1], half + 5]] : [[y[0], y[1], -half], [y[0], y[1], half]];
       G(Math.max(L(j.handR)[2], L(j.handL)[2]) - .5, () => stroke(pts.map(L), COL.hold, 3.6));
     }
     if (f.grip === 'v') { const e = L(j.hands), q = to(pulley), m = mid(e, q, Math.min(.5, 15 * S / Math.hypot(e[0] - q[0], e[1] - q[1]))); G(e[2] + 34, () => { stroke([L(j.handR), m, L(j.handL)], COL.hold, 3.4); for (const h of [j.handR, j.handL]) ball(L(h), 3.4, COL.hold); }); }
