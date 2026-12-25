@@ -453,7 +453,7 @@ const VIEWS = {
 
   edit() {
     const w = cur(), isNew = opened === 'new', close = tooClose(w);
-    const lines = w.items.map(x => `<div class="row"><button class="line" data-act="item" data-arg="${x.k}">${still(x.ex)}<span><b>${named(x.ex)}</b><small>${EX[x.ex].off ? EX[x.ex].dumb ? 'Needs dumbbells' : "Can't be done on your machine" : how2(x)}</small></span></button><button class="grip" aria-label="Drag to move ${esc(EX[x.ex].name)}">${icon('grip')}</button></div>`).join('');
+    const lines = w.items.map(x => `<div class="row"><button class="line" data-act="item" data-arg="${x.k}">${still(x.ex)}<span><b>${named(x.ex)}</b><small>${EX[x.ex].off ? EX[x.ex].dumb ? 'Needs dumbbells' : 'Not on the list anymore' : how2(x)}</small></span></button><button class="grip" aria-label="Drag to move ${esc(EX[x.ex].name)}">${icon('grip')}</button></div>`).join('');
     return `<div class="top">${isNew ? btn('cancelnew', 'Cancel', 'link') : btn('tab', 'Back', 'link', 'home')}${isNew ? '<b>New workout</b><span class="link"></span>' : btn('sheet', 'More', 'link', 'more')}</div>
       <input class="name" data-set="name" maxlength="30" aria-label="Name of this workout" value="${esc(w.name)}" placeholder="${isNew && !w.items.length ? 'Give it a name' : esc(nameFor(w.items))}" enterkeyhint="done" autocomplete="off">
       <h2 class="gap">Exercises</h2>${lines ? `<div class="lines moving">${lines}</div>` : '<p class="dim">Pick them from the list, with your own sets, reps and weights.</p>'}
