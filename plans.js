@@ -7,7 +7,7 @@
 // CARDIO:    the same, but counted in minutes: sets and mins are what it starts with.
 // READY:     ready-made workouts to start from. A line is [exercise id, sets, reps].
 
-const GROUPS = [['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['biceps', 'Biceps and forearms'], ['triceps', 'Triceps'], ['legs', 'Legs'], ['abs', 'Abs'], ['cardio', 'Cardio']];
+const GROUPS = [['chest', 'Chest'], ['back', 'Back'], ['shoulders', 'Shoulders'], ['biceps', 'Biceps and forearms'], ['triceps', 'Triceps'], ['legs', 'Legs'], ['abs', 'Abs'], ['cardio', 'Cardio'], ['stretch', 'Stretches']];
 
 const EXERCISES = {
   // Chest
@@ -120,11 +120,27 @@ const EXERCISES = {
 };
 
 const CARDIO = {
-  stepper: { name: 'Stepper', group: 'cardio', time: true, sets: 1, mins: 10, gear: 'Stepper', feel: 'Legs, heart and lungs', cues: ['Steady steps'], like: ['bag'], aka: ['step machine', 'stair stepper', 'steps', 'stairs'],
+  stepper: { name: 'Stepper', off: true, group: 'cardio', time: true, sets: 1, mins: 10, gear: 'Stepper', feel: 'Legs, heart and lungs', cues: ['Steady steps'], like: ['march', 'bag'], aka: ['step machine', 'stair stepper', 'steps', 'stairs'],
     how: ['Stand tall, whole foot on the step.', 'Push down one foot at a time, steady pace.'], care: 'You should still be able to talk.' },
-  bag: { name: 'Punching bag', group: 'cardio', time: true, sets: 3, mins: 2, gear: 'Bag, wraps and gloves', feel: 'Shoulders, belly, heart and lungs', cues: ['Jab', 'Cross'], like: ['stepper'], aka: ['boxing', 'heavy bag', 'bag', 'boxing bag', 'bag work'],
+  bag: { name: 'Punching bag', group: 'cardio', time: true, sets: 3, mins: 2, gear: 'Bag, wraps and gloves', feel: 'Shoulders, belly, heart and lungs', cues: ['Jab', 'Cross'], like: ['march'], aka: ['boxing', 'heavy bag', 'bag', 'boxing bag', 'bag work'],
     how: ['Wraps and gloves on, hands up by your chin.', 'Punch straight, then pull your hand right back to your chin.'], care: 'Keep your wrist straight and hit with your first two knuckles.' },
+  // Warming up, all standing: the floor is concrete
+  armcircle: { name: 'Arm circles', group: 'stretch', time: true, sets: 1, mins: 1, gear: 'Nothing, just some space', feel: 'Shoulders', cues: ['Big slow circles'], like: ['openhug', 'bodytwist'], aka: ['arm circle', 'shoulder circles'],
+    how: ['Stand tall. Swing both arms forward and up, then around the back.', 'Start small and make the circles bigger.', 'After 30 seconds, circle the other way.'], care: 'Slow and loose. It should never pinch.' },
+  openhug: { name: 'Open and hug', group: 'stretch', time: true, sets: 1, mins: 1, gear: 'Nothing, just some space', feel: 'Chest and upper back', cues: ['Open wide', 'Hug'], like: ['armcircle', 'bodytwist'], aka: ['chest opener', 'arm swings', 'chest stretch'],
+    how: ['Open your arms wide at chest height until you feel your chest stretch.', 'Then cross them in front of you, like giving yourself a hug.'], care: 'Smooth, not jerky. Shoulders stay low.' },
+  bodytwist: { name: 'Body twists', group: 'stretch', time: true, sets: 1, mins: 1, gear: 'Nothing, just some space', feel: 'Back and the sides of your belly', cues: ['Turn', 'Back to the middle'], like: ['openhug', 'armcircle'], aka: ['body twist', 'torso twist', 'torso twists', 'trunk twists'],
+    how: ['Feet shoulder width, hands in front of your chest.', 'Turn your upper body slowly to one side, then to the other.'], care: 'Hips face forward. Turn only as far as feels easy.' },
+  march: { name: 'March in place', group: 'stretch', time: true, sets: 1, mins: 1, gear: 'Nothing, just some space', feel: 'Hips and legs, gets you warm', cues: ['Knees up'], like: ['legswing', 'toetouch', 'bag'], aka: ['marching', 'high knees', 'marching in place'],
+    how: ['Stand tall and lift one knee to hip height, then the other.', 'Swing your arms along, steady pace.'], care: 'Land softly on the front of your foot.' },
+  legswing: { name: 'Leg swings', group: 'stretch', time: true, sets: 1, mins: 1, gear: 'Hold the machine for balance', feel: 'Hips and the inside of your thighs', cues: ['Out', 'Across'], like: ['march', 'toetouch'], aka: ['leg swing', 'side leg swings'],
+    how: ['Hold the machine and stand on one leg.', 'Swing the other leg out to the side, then across in front of you.', 'After 30 seconds, switch legs.'], care: 'Loose and easy. No need to swing high.' },
+  toetouch: { name: 'Toe touches', group: 'stretch', time: true, sets: 1, mins: 1, gear: 'Nothing, just some space', feel: 'Back of your thighs', cues: ['Slowly down', 'Slowly up'], like: ['legswing', 'march'], aka: ['toe touch', 'hamstring stretch', 'standing toe touch'],
+    how: ['Stand tall, knees slightly bent.', 'Bend forward slowly and reach for your toes.', 'Hold for two seconds, then come up slowly.'], care: 'You do not have to reach them. No bouncing.' },
 };
+
+// What a workout starts with, a minute each.
+const WARMUP = { upper: ['armcircle', 'openhug', 'bodytwist'], lower: ['march', 'legswing', 'toetouch'], full: ['march', 'armcircle', 'legswing'] };
 
 const READY = [
   { id: 'fullupper', name: 'Full Upper Body', about: 'Chest, back, shoulders and arms', items: [['chestpress', 3, 10], ['pulldown', 3, 10], ['highrow', 3, 10], ['pushup', 3, 10], ['closepull', 3, 10], ['preacher', 3, 10], ['pushdown', 3, 10]] },

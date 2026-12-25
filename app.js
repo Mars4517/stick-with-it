@@ -9,7 +9,7 @@
 const KEY = 'stick-v3', DAY = 86400000, EX = Object.assign(Object.create(null), EXERCISES, CARDIO);
 const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const app = document.getElementById('app');
-const fresh = () => ({ v: 3, workouts: [], draft: null, own: [], log: [], active: null, notes: {}, body: [], plateKg: 4.5, plates: 15, sound: true, rest: 0, morning: '08:00', told: '', toldAt: 0, greeted: false });
+const fresh = () => ({ v: 3, workouts: [], draft: null, own: [], log: [], active: null, notes: {}, body: [], plateKg: 4.5, plates: 15, sound: true, rest: 0, morning: '08:00', told: '', toldAt: 0, greeted: false, stretched: true });
 
 let S = fresh();      // everything that is saved, filled in at the bottom of this file
 let view = 'home';    // home, exercises, progress, settings, edit, pick, paste, train, finished, install
@@ -62,6 +62,18 @@ function tidyDone(x) {
   if (EX[x.ex].time) return { ex: x.ex, sets: int(x.sets, 1, 12, 1), mins: int(x.mins, 1, 600, 1) };
   return { ex: x.ex, sets: int(x.sets, 1, 9, 1), w: int(x.w, 0, 99, 0), r: int(x.r, 0, 999, 0), feel: ['easy', 'hard'].includes(x.feel) ? x.feel : 'good', ...(x.max ? { max: true } : {}) };
 }
+// Stretches that fit the rest of the workout.
+function warmup(items) {
+  const has = (...l) => items.some(x => l.includes(EX[x.ex].group)), up = has('chest', 'back', 'shoulders', 'biceps', 'triceps');
+  return WARMUP[!has('legs', 'abs') && up ? 'upper' : up ? 'full' : 'lower'].map(ex => ({ k: newKey(), ex, sets: 1, mins: 1 }));
+}
+// Once, for workouts from before the stretches: the stepper broke. On its own it becomes marching, for as long.
+function noStepper(items) {
+  if (!items.some(x => x.ex === 'stepper')) return items;
+  const rest = items.filter(x => x.ex !== 'stepper');
+  if (rest.every(x => EX[x.ex].time)) return items.map(x => x.ex === 'stepper' ? { ...x, ex: 'march' } : x);
+  return [...warmup(rest).filter(x => !rest.some(y => y.ex === x.ex)), ...rest];
+}
 // Makes any saved or pasted data safe to use, also after the app itself has changed.
 function tidy(raw) {
   const s = fresh(), a = raw.active;
@@ -72,6 +84,7 @@ function tidy(raw) {
   s.workouts = list(raw.workouts).map(tidyWorkout).filter(w => w && w.items.length).slice(0, 60);
   for (const w of s.workouts) w.name = w.name || nameFor(w.items);
   s.draft = raw.draft ? tidyWorkout(raw.draft) : null;
+  if (!raw.stretched) for (const w of [...s.workouts, s.draft]) if (w) w.items = noStepper(w.items);
   for (const [ex, t] of Object.entries(raw.notes || {})) if (EX[ex] && words(t, 80, '')) s.notes[ex] = words(t, 80, '');
   s.body = list(raw.body).map(b => ({ at: num(b && b.at, 0, 1e14, 0), kg: num(b && b.kg, 20, 400, 0) })).filter(b => b.at && b.kg);
   s.log = list(raw.log).map(l => ({ at: num(l && l.at, 0, 1e14, 0), id: l && isKey(l.id) ? l.id : '', name: words(l && l.name, 30, 'Workout'), mins: num(l && l.mins, 0, 600, 0), items: list(l && l.items).map(tidyDone).filter(Boolean) })).filter(l => l.items.length).sort((p, q) => p.at - q.at);
@@ -152,7 +165,7 @@ const aboutIt = w => `${many(w.items.length, 'exercise')}, about ${minutes(w.ite
 
 // The name it gets when you do not think of one.
 function nameFor(items) {
-  const g = [...new Set(items.map(x => EX[x.ex].group))].filter(x => x !== 'cardio' && x !== 'own'), only = (...l) => g.every(x => l.includes(x));
+  const g = [...new Set(items.map(x => EX[x.ex].group))].filter(x => !['cardio', 'own', 'stretch'].includes(x)), only = (...l) => g.every(x => l.includes(x));
   if (!g.length) return items.some(x => EX[x.ex].group === 'cardio') ? 'Cardio' : 'My workout';
   if (g.length === 1) return { legs: 'Leg day', biceps: 'Arms', triceps: 'Arms' }[g[0]] || GROUPS.find(x => x[0] === g[0])[1];
   return only('biceps', 'triceps') ? 'Arms' : only('chest', 'shoulders', 'triceps') ? 'Push day' : g.includes('back') && only('back', 'biceps', 'shoulders') ? 'Pull day' : only('legs', 'abs') ? 'Lower body' : g.includes('legs') ? 'Full body' : 'Upper body';
@@ -242,7 +255,7 @@ const BULLET = /^\s*(?:[-•–·*+]|\d+[.)])\s+/, LIFT = /\d ?[x×] ?(?:\d|max)
 function readExtra(part) {
   const m = part.trim().match(/^(warm.?up|cool.?down|cardio)\b(\D*)(?:(\d+) ?[x×] ?)?(\d+) ?min(?:ute)?s?\b(.*)$/i);
   if (!m) return null;
-  const other = (m[2] + ' ' + m[5]).replace(/\b(?:after|before|first|last|at|the|end|on|with|light|easy|of|for|about|then)\b|[^a-z0-9]+/gi, ' ').trim(), ex = other ? findExercise(other) : /^(?:warm|cool)/i.test(m[1]) ? 'stepper' : 'bag';
+  const other = (m[2] + ' ' + m[5]).replace(/\b(?:after|before|first|last|at|the|end|on|with|light|easy|of|for|about|then)\b|[^a-z0-9]+/gi, ' ').trim(), ex = other ? findExercise(other) : /^(?:warm|cool)/i.test(m[1]) ? 'march' : 'bag';
   return ex && EX[ex].time ? { first: /^warm/i.test(m[1]), it: { ex, sets: int(m[3], 1, 12, 1), mins: int(m[4], 1, 90, 5) } } : null;
 }
 function readWorkouts(text, takeOwn) {
@@ -684,7 +697,7 @@ const actions = {
     const w = { ...tidyWorkout(S.draft), id: newKey(), since: Date.now() };
     w.name = freeName(w.name || nameFor(w.items)); S.workouts.push(w); S.draft = null; view = 'home'; say(`${w.name} is saved.`);
   },
-  fill: id => { const d = READY.find(x => x.id === id); S.draft.items = [{ ...newItem('stepper'), mins: 5 }, ...d.items.map(x => newItem(...x))]; S.draft.name = S.draft.name || freeName(d.name); },
+  fill: id => { const d = READY.find(x => x.id === id); const l = d.items.map(x => newItem(...x)); S.draft.items = [...warmup(l), ...l]; S.draft.name = S.draft.name || freeName(d.name); },
   add: () => { picking = { chosen: [] }; filter = 'all'; search = ''; view = 'pick'; },
   choose: id => { const c = picking.chosen, i = c.indexOf(id); if (i < 0) c.push(id); else c.splice(i, 1); },
   cancelpick: () => { view = picking.swap || picking.extra ? 'train' : 'edit'; picking = null; },

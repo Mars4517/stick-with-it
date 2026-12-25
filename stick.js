@@ -195,6 +195,27 @@ const STICK = (() => {
     stepper: { at: 60, face: 0, cam: [28, 10], work: ['quads', 'glutes'], gear: ['stepper'], loop: 'steps',
       a: P({ hip: [0, 101], lean: 8, arm: { h: [38, 116, 16], pole: [-.4, -1, .4] }, legR: { f: [2, 12, 9], toe: 4 }, legL: { f: [2, 32, 9], toe: 4 } }),
       b: P({ hip: [0, 101], lean: 8, arm: { h: [38, 116, 16], pole: [-.4, -1, .4] }, legR: { f: [2, 32, 9], toe: 4 }, legL: { f: [2, 12, 9], toe: 4 } }) },
+    armcircle: { at: 60, face: 0, cam: [36, 10], work: ['frontdelt', 'sidedelt'], loop: 'circle',
+      a: P({ arm: { u: [0, 9], f: [4, 7] } }),
+      b: P({ arm: { u: [180, 8], f: [180, 5] } }),
+      c: P({ arm: { u: [270, 58], f: [272, 56] } }),
+      d: P({ arm: { u: [360, 9], f: [364, 7] } }) },
+    openhug: { at: 60, face: 0, cam: [58, 14], work: ['chest'],
+      a: P({ arm: { u: [74, -8], f: [92, -62] } }),
+      b: P({ lean: -2, arm: { u: [60, 82], f: [70, 86] } }) },
+    bodytwist: { at: 60, face: 0, cam: [72, 18], work: ['obliques'], loop: 'sides',
+      a: P({ leg: { f: [0, 4, 15], toe: 0 }, armR: { h: [27, 122, 5], pole: [-.2, -.5, 1] }, armL: { h: [27, 122, 5], pole: [-.2, -.5, 1] } }),
+      b: P({ turn: 62, leg: { f: [0, 4, 15], toe: 0 }, armR: { h: [18, 122, -30], pole: [1, -.5, .3] }, armL: { h: [8, 122, 36], pole: [-1, -.5, .3] } }),
+      c: P({ turn: -62, leg: { f: [0, 4, 15], toe: 0 }, armR: { h: [8, 122, 36], pole: [-1, -.5, .3] }, armL: { h: [18, 122, -30], pole: [1, -.5, .3] } }) },
+    march: { at: 60, face: 0, cam: [28, 10], work: ['quads'], loop: 'steps',
+      a: P({ legR: { f: [0, 4, 9], toe: 0 }, legL: { f: [30, 45, 9], toe: 12 }, armR: { u: [34, 6], f: [112, 0] }, armL: { u: [-34, 8], f: [48, 2] } }),
+      b: P({ legR: { f: [30, 45, 9], toe: 12 }, legL: { f: [0, 4, 9], toe: 0 }, armR: { u: [-34, 8], f: [48, 2] }, armL: { u: [34, 6], f: [112, 0] } }) },
+    legswing: { at: 58, face: 90, cam: [8, 8], one: 'L', work: ['outerhip', 'inner'], lift: .01, loop: 'swing',
+      a: P({ armR: { h: [6, 112, 42], pole: [0, -1, .2] }, armL: onHip, legR: { f: [0, 4, 6], toe: 0 }, legL: { t: [20, -24], k: [14, -24], toe: 5 } }),
+      b: P({ armR: { h: [6, 112, 42], pole: [0, -1, .2] }, armL: onHip, legR: { f: [0, 4, 6], toe: 0 }, legL: { t: [6, 40], k: [4, 38], toe: 5 } }) },
+    toetouch: { at: 60, face: 0, cam: [22, 10], work: ['hams'], loop: 'reach',
+      a: P({ leg: { f: [0, 4, 9], toe: 0 }, arm: { h: [9, 79, 20], pole: [-1, 0, .3] } }),
+      b: P({ hip: [-12, 87], lean: 88, bend: 38, head: 22, leg: { f: [0, 4, 9], toe: 0 }, arm: { h: [18, 17, 10], pole: [-1, 0, .3] } }) },
     bag: { at: 50, face: 0, cam: [24, 9], work: [], gear: ['bag'], loop: 'punch',
       a: P({ hip: [0, 85], lean: 8, turn: -18, legL: { f: [22, 4, 9], toe: 0 }, legR: { f: [-20, 4, 12], toe: 14 }, armL: { h: [31, 139, 9], pole: [0, -1, .5] }, armR: { h: [22, 137, 8], pole: [0, -1, .5] } }),
       b: P({ hip: [3, 85], lean: 10, turn: -38, legL: { f: [22, 4, 9], toe: 0 }, legR: { f: [-20, 4, 12], toe: 14 }, armL: { h: [84, 137, 3], pole: [0, -1, .5] }, armR: { h: [20, 137, 6], pole: [0, -1, .5] } }),
@@ -207,16 +228,19 @@ const STICK = (() => {
     down: [[1, 1900, 350, 0], [0, 1000, 600, 1]],
     hold: [[1, 1000, 1000, 0], [0, 1900, 500, 1]],
     sides: [[1, 1000, 350, 0], [0, 1700, 350, 1], [2, 1000, 350, 0], [0, 1700, 350, 1]],
+    circle: [[1, 900, 0, 0, 1], [2, 450, 0, 0, 1], [3, 450, 0, 0, 1], [0, 1, 0, 0]], // all the way around, without stopping
+    swing: [[1, 800, 0, 0], [0, 800, 0, 1]],
+    reach: [[1, 1900, 2000, 0], [0, 1900, 500, 1]],
     steps: [[1, 620, 60, 0], [0, 620, 60, 0]],
     punch: [[1, 170, 90, 0], [0, 260, 420, 0], [2, 200, 90, 1], [0, 300, 700, 1]],
   };
 
   function moment(id, time) {
-    const f = FIG[id], poses = [f.a, f.b, f.c], loop = LOOPS[f.loop || (f.first === 'down' ? 'down' : 'up')];
+    const f = FIG[id], poses = [f.a, f.b, f.c, f.d], loop = LOOPS[f.loop || (f.first === 'down' ? 'down' : 'up')];
     let t = time % loop.reduce((n, s) => n + s[1] + s[2], 0), from = 0;
-    for (const [to, ms, hold, cue] of loop) {
+    for (const [to, ms, hold, cue, even] of loop) {
       if (t < ms + hold) {
-        const x = Math.min(1, t / ms), k = x * x * (3 - 2 * x);
+        const x = Math.min(1, t / ms), k = even ? x : x * x * (3 - 2 * x);
         return { pose: mix(poses[from], poses[to], k), cue, k: from === 0 ? k : to === 0 ? 1 - k : 1 };
       }
       t -= ms + hold; from = to;
@@ -328,7 +352,7 @@ const STICK = (() => {
     if (frames[key]) return frames[key];
     const f = FIG[id], w = worldOf(f), cam = camera(f, 0, 0, {}), box = [1e9, -1e9, 1e9, -1e9];
     const put = p => { const q = cam.raw(p, cam.yaw, cam.tilt); box[0] = Math.min(box[0], q[0]); box[1] = Math.max(box[1], q[0]); box[2] = Math.min(box[2], q[1]); box[3] = Math.max(box[3], q[1]); };
-    for (const p of [f.a, f.b, f.c]) if (p) {
+    for (const p of [f.a, f.b, f.c, f.d]) if (p) {
       const j = solve(p);
       for (const k of ['hip', 'neck', 'handR', 'handL', 'elbowR', 'elbowL', 'kneeR', 'kneeL', 'toeR', 'toeL', 'ankleR', 'ankleL']) put(w(j[k]));
       for (const [a, b] of [[10, 10], [-10, -10], [10, -10], [-10, 10]]) put(w(add(j.head, [a, b, 0])));
@@ -493,7 +517,7 @@ const STICK = (() => {
     return [ctx, W, H];
   }
   // The clearest single moment: near the end of the lift.
-  const stillTime = id => { const f = FIG[id]; return f.loop === 'punch' ? 200 : f.loop === 'steps' ? 0 : f.first === 'down' ? 1900 : 1000; };
+  const stillTime = id => { const f = FIG[id]; return f.loop === 'punch' ? 200 : f.loop === 'steps' ? 0 : f.loop === 'circle' ? 1125 : f.loop === 'swing' ? 800 : f.loop === 'reach' ? 1900 : f.first === 'down' ? 1900 : 1000; };
   function paint(t) {
     for (const c of live) {
       const [ctx, W, H] = fit(c), cue = draw(ctx, W, H, c.dataset.ex, calm.matches ? (t - began) % 5000 < 2500 ? 0 : stillTime(c.dataset.ex) : t - began, { yaw: turned, tilt: tilted, pin: +c.dataset.pin, plates: +c.dataset.plates });
