@@ -216,6 +216,15 @@ const STICK = (() => {
     toetouch: { at: 60, face: 0, cam: [22, 10], work: ['hams'], loop: 'reach',
       a: P({ leg: { f: [0, 4, 9], toe: 0 }, arm: { h: [9, 79, 20], pole: [-1, 0, .3] } }),
       b: P({ hip: [-12, 87], lean: 88, bend: 38, head: 22, leg: { f: [0, 4, 9], toe: 0 }, arm: { h: [18, 17, 10], pole: [-1, 0, .3] } }) },
+    armacross: { at: 60, face: 0, cam: [62, 14], one: 'R', work: ['reardelt'], loop: 'stretch',
+      a: P({ armR: { h: [9, 79, 20], pole: [-1, 0, .3] }, armL: { h: [9, 79, 20], pole: [-1, 0, .3] } }),
+      b: P({ armR: { h: [24, 126, -34], pole: [0, -.3, 1] }, armL: { h: [21, 127, 8], pole: [0, -1, .8] } }) },
+    quadstretch: { at: 92, face: 180, cam: [22, 9], one: 'R', work: ['quads'], gear: ['holdseat'], lift: .01, loop: 'stretch',
+      a: P({ lean: 4, armL: { h: [36, 94, 15], pole: [-.6, -1, .4] }, armR: { h: [2, 79, 20], pole: [-1, 0, .3] }, legL: { f: [0, 4, 7], toe: 0 }, legR: { t: [16, 3], k: [-20, 2], toe: 0 } }),
+      b: P({ lean: 4, armL: { h: [36, 94, 15], pole: [-.6, -1, .4] }, armR: { h: [-19, 82, 11], pole: [-1, 0, .5] }, legL: { f: [0, 4, 7], toe: 0 }, legR: { t: [0, 3], k: [-150, 1], toe: 60 } }) },
+    calfstretch: { at: 92, face: 180, cam: [22, 9], one: 'R', work: ['calves'], gear: ['holdseat'], lift: .01, loop: 'stretch',
+      a: P({ hip: [-14, 80], lean: 6, arm: { h: [36, 94, 13], pole: [-.6, -1, .4] }, legL: { f: [18, 4, 8], toe: 0 }, legR: { f: [-38, 4, 8], toe: 0 } }),
+      b: P({ hip: [2.5, 78.5], lean: 14, arm: { h: [36, 94, 13], pole: [-.6, -1, .4] }, legL: { f: [18, 4, 8], toe: 0 }, legR: { f: [-38, 4, 8], toe: 0 } }) },
     bag: { at: 50, face: 0, cam: [24, 9], work: [], gear: ['bag'], loop: 'punch',
       a: P({ hip: [0, 85], lean: 8, turn: -18, legL: { f: [22, 4, 9], toe: 0 }, legR: { f: [-20, 4, 12], toe: 14 }, armL: { h: [31, 139, 9], pole: [0, -1, .5] }, armR: { h: [22, 137, 8], pole: [0, -1, .5] } }),
       b: P({ hip: [3, 85], lean: 10, turn: -38, legL: { f: [22, 4, 9], toe: 0 }, legR: { f: [-20, 4, 12], toe: 14 }, armL: { h: [84, 137, 3], pole: [0, -1, .5] }, armR: { h: [20, 137, 6], pole: [0, -1, .5] } }),
@@ -230,6 +239,7 @@ const STICK = (() => {
     sides: [[1, 1000, 350, 0], [0, 1700, 350, 1], [2, 1000, 350, 0], [0, 1700, 350, 1]],
     circle: [[1, 900, 0, 0, 1], [2, 450, 0, 0, 1], [3, 450, 0, 0, 1], [0, 1, 0, 0]], // all the way around, without stopping
     swing: [[1, 800, 0, 0], [0, 800, 0, 1]],
+    stretch: [[1, 1300, 3200, 0], [0, 1300, 500, 1]],
     reach: [[1, 1900, 2000, 0], [0, 1900, 500, 1]],
     steps: [[1, 620, 60, 0], [0, 620, 60, 0]],
     punch: [[1, 170, 90, 0], [0, 260, 420, 0], [2, 200, 90, 1], [0, 300, 700, 1]],
@@ -517,7 +527,7 @@ const STICK = (() => {
     return [ctx, W, H];
   }
   // The clearest single moment: near the end of the lift.
-  const stillTime = id => { const f = FIG[id]; return f.loop === 'punch' ? 200 : f.loop === 'steps' ? 0 : f.loop === 'circle' ? 1125 : f.loop === 'swing' ? 800 : f.loop === 'reach' ? 1900 : f.first === 'down' ? 1900 : 1000; };
+  const stillTime = id => { const f = FIG[id]; return f.loop === 'punch' ? 200 : f.loop === 'steps' ? 0 : f.loop === 'circle' ? 1125 : f.loop === 'swing' ? 800 : f.loop === 'reach' ? 1900 : f.loop === 'stretch' ? 1300 : f.first === 'down' ? 1900 : 1000; };
   function paint(t) {
     for (const c of live) {
       const [ctx, W, H] = fit(c), cue = draw(ctx, W, H, c.dataset.ex, calm.matches ? (t - began) % 5000 < 2500 ? 0 : stillTime(c.dataset.ex) : t - began, { yaw: turned, tilt: tilted, pin: +c.dataset.pin, plates: +c.dataset.plates });
