@@ -9,7 +9,7 @@
 const KEY = 'stick-v3', DAY = 86400000, EX = Object.assign(Object.create(null), EXERCISES, CARDIO);
 const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const app = document.getElementById('app');
-const fresh = () => ({ v: 3, workouts: [], draft: null, own: [], log: [], active: null, notes: {}, body: [], plateKg: 4.5, plates: 15, sound: true, rest: 0, morning: '08:00', told: '', toldAt: 0, greeted: false, stretched: 3 });
+const fresh = () => ({ v: 3, workouts: [], draft: null, own: [], log: [], active: null, notes: {}, body: [], plateKg: 4.5, plates: 15, sound: true, rest: 0, morning: '08:00', told: '', toldAt: 0, greeted: false, stretched: 4 });
 
 let S = fresh();      // everything that is saved, filled in at the bottom of this file
 let view = 'home';    // home, exercises, progress, settings, edit, pick, paste, train, finished, install
@@ -93,7 +93,7 @@ function tidy(raw) {
   for (const w of s.workouts) w.name = w.name || nameFor(w.items);
   s.draft = raw.draft ? tidyWorkout(raw.draft) : null;
   if (!(raw.stretched >= 2)) for (const w of [...s.workouts, s.draft]) if (w) w.items = bagFirst(w.items, raw.stretched === true);
-  if (!(raw.stretched >= 3)) for (const w of [...s.workouts, s.draft]) if (w) w.items = fitMachine(w.items);
+  if (!(raw.stretched >= 4)) for (const w of [...s.workouts, s.draft]) if (w) w.items = fitMachine(w.items);
   for (const [ex, t] of Object.entries(raw.notes || {})) if (EX[ex] && words(t, 80, '')) s.notes[ex] = words(t, 80, '');
   s.body = list(raw.body).map(b => ({ at: num(b && b.at, 0, 1e14, 0), kg: num(b && b.kg, 20, 400, 0) })).filter(b => b.at && b.kg);
   s.log = list(raw.log).map(l => ({ at: num(l && l.at, 0, 1e14, 0), id: l && isKey(l.id) ? l.id : '', name: words(l && l.name, 30, 'Workout'), mins: num(l && l.mins, 0, 600, 0), items: list(l && l.items).map(tidyDone).filter(Boolean) })).filter(l => l.items.length).sort((p, q) => p.at - q.at);
@@ -592,7 +592,7 @@ const SHEETS = {
   how({ id }) {
     const e = EX[id], video = encodeURIComponent(`${e.name} ${e.note || ''} proper form`), all = e.time ? [] : story(id), best = all.length && bestOf(id), got = view === 'pick' && picking.chosen && picking.chosen.includes(id);
     const past = all.length ? `<div class="past">${chart(all.map(x => ({ v: score(x), text: `${setText(x)}, ${dateText(x.at)}` })), 'How strong you are')}<p class="tip">Your best: ${setText(best)}, ${dateText(best.at)}</p></div>` : '';
-    const steps = e.own ? '<p class="dim">Your own exercise.</p>' : `<ol>${e.how.map(h => `<li>${h}</li>`).join('')}</ol><p class="watch"><b>Watch out:</b> ${e.care}</p>
+    const steps = e.own ? '<p class="dim">Your own exercise.</p>' : `${e.set ? `<h3>Get ready</h3><ol>${e.set.map(h => `<li>${h}</li>`).join('')}</ol><h3>Do it</h3>` : ''}<ol>${e.how.map(h => `<li>${h}</li>`).join('')}</ol>${e.bad ? `<h3>Common mistakes</h3><ul class="wrong">${e.bad.map(h => `<li>${h}</li>`).join('')}</ul>` : ''}<p class="watch"><b>Watch out:</b> ${e.care}</p>
       <p class="key"><i class="work"></i><span>You should feel it here: ${low(e.feel)}</span></p><p class="key"><i class="hold"></i><span>Set up: ${low(e.gear)}</span></p>`;
     return `${stage(id, (lastTime(id) || {}).w || e.start || 1, '<span class="turn">Drag me to turn</span>')}<h2 class="gap">${named(id)}</h2>${view === 'progress' ? past + steps : steps + past}
       ${e.own ? '' : `<a href="https://www.youtube.com/results?search_query=${video}" target="_blank" rel="noopener">See a real person do it</a>`}

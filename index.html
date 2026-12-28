@@ -69,9 +69,9 @@ h2 + .second { margin-top:14px; } .sheet > .big { margin-top:16px; } .sheet > .b
 
 /* The stickman. During a workout the picture takes the room that is left, so everything fits without scrolling. */
 #app.train > .stage { flex:99 1 172px; max-height:330px; }
-.stage { position:relative; border-radius:24px; overflow:hidden; background:radial-gradient(110% 90% at 55% 35%, #2b343a, #191d21 78%); }
+.stage { position:relative; border-radius:24px; overflow:hidden; background:radial-gradient(110% 90% at 55% 35%, #566169, #2b3237 80%); }
 .stage canvas { position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; cursor:grab; }
-.cue { position:absolute; top:12px; right:12px; padding:6px 13px; border-radius:99px; background:var(--go); color:var(--ink); font-weight:750; font-size:16px; pointer-events:none; }
+.cue { position:absolute; top:12px; left:12px; padding:6px 13px; border-radius:99px; background:var(--go); color:var(--ink); font-weight:750; font-size:16px; pointer-events:none; }
 .cue.slow { background:#3c464d; color:var(--text); }
 .stage.tall { height:min(36vh, 330px); } .stage.small { height:min(24vh, 190px) !important; }
 .turn { position:absolute; right:16px; bottom:12px; font-size:14px; color:var(--dim); pointer-events:none; }
@@ -151,7 +151,7 @@ input[type=time] { margin-top:12px; font-size:20px; font-weight:650; -webkit-app
 .sheet .dial { background:var(--raise); } .sheet .dial > button:active { background:#3c464d; } .sheet .dim + .second { margin-top:16px; } .sheet h2 { font-size:22px; }
 .sheet .stage { height:min(32vh, 330px); } .sheet .gap { margin-top:16px; }
 ol { padding-left:24px; margin-top:10px; } ol li { margin-bottom:7px; } ol li::marker { font-weight:700; color:var(--dim); }
-.watch { margin-top:12px; } .key { display:flex; gap:10px; margin-top:10px; align-items:baseline; color:var(--dim); } .key i { flex:none; width:12px; height:12px; border-radius:50%; } .key .work { background:var(--go); } .key .hold { background:var(--hold); }
+h3 { margin-top:18px; font-size:17px; font-weight:700; } .wrong { list-style:none; margin-top:10px; padding:0; } .wrong li { position:relative; padding-left:24px; margin-bottom:7px; } .wrong li::before { content:"×"; position:absolute; left:4px; font-weight:800; color:#ff7d6b; } .watch { margin-top:12px; } .key { display:flex; gap:10px; margin-top:10px; align-items:baseline; color:var(--dim); } .key i { flex:none; width:12px; height:12px; border-radius:50%; } .key .work { background:var(--go); } .key .hold { background:var(--hold); }
 a { display:inline-block; padding:12px 0 4px; color:var(--text); font-weight:600; text-underline-offset:3px; }
 .sheet .toggle { margin-top:10px; } .sheet input { margin-top:12px; }
 
@@ -166,6 +166,7 @@ summary { min-height:44px; display:flex; align-items:center; justify-content:spa
 <body>
 <main id="app"></main>
 <script src="plans.js"></script>
+<script src="gym.js"></script>
 <script src="stick.js"></script>
 <script src="remind.js"></script>
 <script src="app.js"></script>
