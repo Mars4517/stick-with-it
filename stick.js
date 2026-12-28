@@ -148,9 +148,9 @@ const STICK = (() => {
     legext: { m: true, held: 'rolls', pad: true, at: 48, face: 0, cam: [28, 12], loop: 'hold', legs: 'R', work: ['quads'], lift: 34,
       a: P(SIT, { lean: -14, leg: { t: [90, 6], k: [-8, 2], toe: 20 }, arm: { h: [4, 47, 19], pole: [-1, 0, .5] } }),
       b: P(SIT, { lean: -14, leg: { t: [91, 6], k: [84, 2], toe: 10 }, arm: { h: [4, 47, 19], pole: [-1, 0, .5] } }) },
-    legcurl: { m: true, held: 'rolls', at: 104, face: 180, cam: [24, 11], loop: 'hold', legs: 'L', one: 'L', work: ['hams'], lift: 34,
-      a: P({ hip: [0, 88], lean: 70, head: -22, arm: { h: [39, 47.5, 14], pole: [-.6, -1, .4] }, legR: { f: [-5, 4, 14], toe: 0 }, legL: { t: [16, 7], k: [14, 0], toe: 0 } }),
-      b: P({ hip: [0, 88], lean: 70, head: -22, arm: { h: [39, 47.5, 14], pole: [-.6, -1, .4] }, legR: { f: [-5, 4, 14], toe: 0 }, legL: { t: [14, 7], k: [-92, 0], toe: 10 } }) },
+    legcurl: { m: true, held: 'rolls', pad: true, at: 100, side: 40, face: 180, cam: [52, 11], loop: 'hold', legs: 'R', one: 'R', work: ['hams'], lift: 34, // upright beside the arm pad, the leg nearest to it works
+      a: P({ hip: [0, 89], lean: 5, armR: { h: [14, 87, 20], pole: [-1, 0, .3] }, armL: onHip, legL: { f: [-3, 4, 11], toe: 0 }, legR: { t: [12, 9], k: [10, 3], toe: 0 } }),
+      b: P({ hip: [0, 89], lean: 7, armR: { h: [14, 87, 20], pole: [-1, 0, .3] }, armL: onHip, legL: { f: [-3, 4, 11], toe: 0 }, legR: { t: [10, 9], k: [-92, 8], toe: 10 } }) },
     kickback: { m: true, held: 'strap', pad: true, at: 160, face: 180, cam: [24, 10], one: 'L', work: ['glutes'], cable: ['low', 'ankleL'], grip: 'strap',
       a: P({ lean: 55, head: -14, hip: [-3, 88], arm: { h: [58, 69, 14], pole: [-.4, -1, .4] }, legR: { f: [0, 4, 9], toe: 0 }, legL: { t: [22, 3], k: [0, 2], toe: -10 } }),
       b: P({ lean: 57, head: -14, hip: [-3, 88], arm: { h: [58, 69, 14], pole: [-.4, -1, .4] }, legR: { f: [0, 4, 9], toe: 0 }, legL: { t: [-30, 3], k: [-42, 2], toe: -6 } }) },
