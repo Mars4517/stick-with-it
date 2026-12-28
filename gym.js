@@ -21,7 +21,7 @@ const GYM = (() => {
   const C = {
     frame: hex('#25282b', .55), shroud: hex('#24272a', .4), inside: hex('#0c0e10', 0), pad: hex('#1f2123', .36), foam: hex('#383b3e', .02), grip: hex('#1d2022', .12), plastic: hex('#1f2225', .3),
     yellow: hex('#f5b41c', .7), steel: hex('#c4cbd0', .9), plate: hex('#3b4045', .12), up: hex('#8e989f', .2), wheel: hex('#191c1e', .4), cable: hex('#121416', .2), chrome: hex('#dfe5e9', 1),
-    mat: hex('#33383d', .02), red: hex('#c4202a', .45), black: hex('#1c1f22', .4), strap: hex('#17191b', .05), body: hex('#f3f1ec', .12), nose: hex('#e4e0d8', .1), work: hex('#ff8a3d', .15), hold: hex('#7cc7ff', .2), glove: hex('#7cc7ff', .4),
+    mat: hex('#33383d', .02), wall: hex('#4c575f', 0), skirt: hex('#616d75', .05), red: hex('#c4202a', .45), black: hex('#1c1f22', .4), strap: hex('#17191b', .05), body: hex('#f3f1ec', .12), nose: hex('#e4e0d8', .1), work: hex('#ff8a3d', .15), hold: hex('#7cc7ff', .2), glove: hex('#7cc7ff', .4),
   };
 
   /* ---------- Shapes: lists of triangles ---------- */
@@ -214,6 +214,13 @@ const GYM = (() => {
       for (let i = 0; i < 4; i++) { const a = i * 90 * rad + .8, c = Math.cos(a), d = Math.sin(a); tube(m, [[c * (r + .5), 148, d * (r + .5)], [c * (r + .5), 164, d * (r + .5)], [c * r * .6, 174, d * r * .6], [0, 193, 0]], [.4, 1.8], C.strap, { seg: 6 }); }
       ball(m, [0, 194, 0], 1.6, C.steel); chain(m, [0, 194, 0], [0, 226, 0], 0, 1.3);
     },
+    // A piece of bare wall, its face at x = 0. Only the side you stand at, so it never hides you
+    wall(m) {
+      const n = [-1, 0, 0], face = (y0, y1, x, col) => quad(m, [[x, y0, -78], [x, y0, 78], [x, y1, 78], [x, y1, -78]], [n, n, n, n], col);
+      face(9, 212, 0, C.wall); face(0, 9, -1.2, C.skirt); const up = [0, 1, 0]; quad(m, [[-1.2, 9, -78], [0, 9, -78], [0, 9, 78], [-1.2, 9, 78]], [up, up, up, up], C.skirt);
+      for (const s of [1, -1]) { const e = [0, 0, s]; quad(m, [[0, 0, s * 78], [7, 0, s * 78], [7, 212, s * 78], [0, 212, s * 78]], [e, e, e, e], C.skirt); }
+      quad(m, [[0, 212, -78], [7, 212, -78], [7, 212, 78], [0, 212, 78]], [up, up, up, up], C.skirt);
+    },
     // One weight plate, one high (stretched to size), with half a pin hole at the bottom and the rest of it in the plate below
     plate1(m) { box(m, [0, 0, 0], [22, 1, 23], .015, C.plate); },
     hole(m) {
@@ -326,7 +333,7 @@ const GYM = (() => {
   const turnY = d => { const c = Math.cos(d * rad), s = Math.sin(d * rad); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; };
   const along = (at, d) => { const y = unit(d), x = unit(cross(y, Math.abs(y[2]) > .9 ? [1, 0, 0] : [0, 0, 1])), z = cross(x, y); return [...x, 0, ...y, 0, ...z, 0, ...at, 1]; };
 
-  // s = { W, H, r, S, ox, oy (where the turning point lands), yaw, tilt, turn, mini, machine, pad, press, fly, leg, up, pin, plates, bar, curl, cable, strap, mat, bag, rods, held }
+  // s = { W, H, r, S, ox, oy (where the turning point lands), yaw, tilt, turn, mini, machine, pad, press, fly, leg, up, pin, plates, bar, curl, cable, strap, mat, wall, bag, rods, held }
   function draw(ctx, s) {
     if (G && G.gl.isContextLost()) G = null;
     if (!G && !(G = start())) return false;
@@ -354,6 +361,7 @@ const GYM = (() => {
         const head = move(TOWER, py(1) - T / 2 + .35, 0); show('top', head, C.up); if (pass) show('stud', head);
         show('pin', move(TOWER, py(s.pin) - T / 2 + .7, 0)); if (pass) show('nums');
       }
+      if (s.wall && pass && Math.sin(s.yaw * rad) < .02) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); show('wall', move(s.wall, 0, 0)); gl.disable(gl.CULL_FACE); }
       if (s.mat) show('mat', move(...s.mat)); if (s.bag) show('bag', s.bag);
       if (s.bar) show('latbar', move(...s.bar)); if (s.curl) show('curlbar', move(...s.curl));
       if (s.strap) show('strap', along(...s.strap));

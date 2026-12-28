@@ -22,7 +22,7 @@ const EXERCISES = {
     bad: ['Pushing with your hands instead of your forearms', 'Letting the weight pull your arms behind you'], care: 'Do not let the weight pull your arms behind you.' },
   dips: { name: 'Dips', off: true, note: 'Leaning forward', group: 'chest', big: true, body: true, gear: 'Dip bars', feel: 'Lower chest and the back of your arms', cues: ['Slowly down', 'Push up'], like: ['chestpress', 'pushup'], aka: ['chest dips', 'dip'],
     how: ['Hold yourself up on the bars, arms straight. Lean your chest forward.', 'Lower slowly until your upper arms are level with the floor.', 'Push back up.'], care: 'No deeper. Stop if your shoulder hurts.' },
-  pushup: { name: 'Push-up', group: 'chest', body: true, gear: 'Floor', feel: 'Chest and the back of your arms', cues: ['Slowly down', 'Push up'], like: ['chestpress', 'pikepush', 'pecfly'], aka: ['push-ups', 'push up', 'push ups', 'pushups', 'press-ups'],
+  pushup: { name: 'Push-up', group: 'chest', body: true, gear: 'Floor', feel: 'Chest and the back of your arms', cues: ['Slowly down', 'Push up'], like: ['chestpress', 'wallpike', 'pecfly'], aka: ['push-ups', 'push up', 'push ups', 'pushups', 'press-ups'],
     set: ['Hands on the floor, a bit wider than your shoulders, fingers forward. A mat is easier on your hands.', 'Feet back and together, so your body is one straight line from head to heels.'],
     how: ['Tighten your belly and your backside, so your hips stay in line.', 'Breathe in and lower for 2 to 3 seconds, elbows pointing back at an angle, not straight out.', 'Stop when your chest is a fist above the floor.', 'Breathe out and push the floor away until your arms are straight.'],
     bad: ['Hips sagging or sticking up', 'Only going halfway down', 'Head hanging down'], care: 'Hips do not sag. Too hard? Hands on something higher that cannot slide.' },
@@ -50,21 +50,25 @@ const EXERCISES = {
   highrow: { name: 'High row', off: true, group: 'back', big: true, start: 4, gear: 'High pulley, long bar', feel: 'Middle of your back, back of your shoulders', cues: ['Pull', 'Slowly back'], like: ['pulldown', 'closepull', 'vpulldown'], aka: ['lean-back row', 'lean back pulldown', 'high cable row'],
     how: ['Sit facing the machine like for a lat pulldown, hands wide. Lean back and stay there.', 'Pull the bar to the top of your chest, elbows out to the sides. Squeeze your shoulder blades together.', 'Let it back slowly until your arms are straight.'], care: 'Your body stays still. Swinging? Go lighter.' },
   // Shoulders
-  pikepush: { name: 'Pike push-up', group: 'shoulders', body: true, gear: 'Floor', feel: 'Shoulders and the back of your arms', cues: ['Slowly down', 'Push up'], like: ['pushup', 'chestpress'], aka: ['pike push-ups', 'pike push up', 'pike pushup', 'pike pushups', 'shoulder push-up'],
+  wallpike: { name: 'Wall shoulder push-up', group: 'shoulders', body: true, gear: 'A bare wall, shoes on', feel: 'Shoulders and the back of your arms', cues: ['Slowly in', 'Push back'], like: ['pushup', 'chestpress', 'pikepush'], aka: ['wall shoulder push-ups', 'wall pike push-up', 'wall pike push-ups', 'wall pike', 'standing pike push-up', 'easy pike push-up', 'wall shoulder press'],
+    set: ['Put your shoes on, so your feet cannot slide. Stand in front of a bare, solid wall, one big step away from it.', 'Put your hands flat on the wall at head height, shoulder width, fingers up.', 'Push your hips back and lean forward, until your arms and your back are almost one straight line.'],
+    how: ['Belly tight, hips back, legs almost straight. Look at the floor in front of the wall.', 'Breathe in, bend your elbows and bring the top of your head slowly toward the wall, between your hands. Take 2 to 3 seconds.', 'Stop just before your head touches the wall.', 'Breathe out and push yourself back until your arms are straight.'],
+    bad: ['Standing up straight: then your chest does the work', 'Elbows straight out to the sides', 'Dropping into the wall instead of lowering yourself'], care: 'Too easy? Step further back. Too hard? Step closer.' },
+  pikepush: { name: 'Pike push-up', group: 'shoulders', body: true, gear: 'Floor', feel: 'Shoulders and the back of your arms', cues: ['Slowly down', 'Push up'], like: ['wallpike', 'pushup', 'chestpress'], aka: ['pike push-ups', 'pike push up', 'pike pushup', 'pike pushups', 'shoulder push-up'],
     set: ['Start in a push-up position, hands shoulder width.', 'Walk your feet toward your hands until your hips are high, like an upside-down V.'],
     how: ['Look at your feet, so your head is between your arms.', 'Breathe in and lower the top of your head slowly to the floor, just in front of your hands.', 'Breathe out and push the floor away until your arms are straight.'],
-    bad: ['Your hips dropping: then it is a normal push-up', 'Elbows straight out to the sides'], care: 'Too hard? Knees on the floor, hips high.' },
-  frontraise: { name: 'Cable front raise', off: true, group: 'shoulders', each: 'arm', start: 1, gear: 'Low pulley, single handle', feel: 'Front of your shoulder', cues: ['Lift', 'Slowly down'], like: ['pikepush'], aka: ['front raise'],
+    bad: ['Your hips dropping: then it is a normal push-up', 'Elbows straight out to the sides'], care: 'Too hard? Do the wall shoulder push-up first.' },
+  frontraise: { name: 'Cable front raise', off: true, group: 'shoulders', each: 'arm', start: 1, gear: 'Low pulley, single handle', feel: 'Front of your shoulder', cues: ['Lift', 'Slowly down'], like: ['wallpike'], aka: ['front raise'],
     how: ['Stand with your back to the machine, handle in one hand.', 'Lift your arm in front of you to shoulder height.', 'Lower slowly.'], care: 'Go light. No swinging.' },
-  lateral: { name: 'Cable lateral raise', off: true, group: 'shoulders', each: 'arm', start: 1, gear: 'Low pulley, single handle', feel: 'Side of your shoulder', cues: ['Lift', 'Slowly down'], like: ['pikepush', 'upright'], aka: [],
+  lateral: { name: 'Cable lateral raise', off: true, group: 'shoulders', each: 'arm', start: 1, gear: 'Low pulley, single handle', feel: 'Side of your shoulder', cues: ['Lift', 'Slowly down'], like: ['wallpike', 'upright'], aka: [],
     how: ['Stand side-on. Hold the handle with the hand furthest from the machine.', 'Lift your arm out to the side, up to shoulder height.', 'Lower slowly.'], care: 'Go light. No swinging, shoulder stays down.' },
-  upright: { name: 'Cable upright row', off: true, group: 'shoulders', start: 3, gear: 'Low pulley, bar', feel: 'Shoulders and the top of your back', cues: ['Pull up', 'Slowly down'], like: ['pikepush'], aka: ['upright row'],
+  upright: { name: 'Cable upright row', off: true, group: 'shoulders', start: 3, gear: 'Low pulley, bar', feel: 'Shoulders and the top of your back', cues: ['Pull up', 'Slowly down'], like: ['wallpike'], aka: ['upright row'],
     how: ['Stand close to the machine, hands about hip width apart on the bar.', 'Pull the bar up along your body to your lower chest, elbows out.', 'Lower slowly.'], care: 'Elbows below your shoulders. Pinches? Swap it.' },
   shrug: { name: 'Cable shrug', off: true, group: 'shoulders', start: 5, gear: 'Low pulley, bar', feel: 'Top of your back, beside your neck', cues: ['Shoulders up', 'Slowly down'], like: ['upright', 'pulldown'], aka: ['shrug', 'shrugs'],
     how: ['Stand tall, bar in both hands, arms straight.', 'Lift your shoulders straight up toward your ears. Hold one second.', 'Lower slowly.'], care: 'Straight up and down, no rolling.' },
   reardelt: { name: 'Rear delt fly', off: true, group: 'shoulders', start: 1, gear: 'Seat, fly handles, facing the pad', feel: 'Back of your shoulders', cues: ['Open', 'Slowly back'], like: ['pulldown'], aka: ['reverse pec deck'],
     how: ['Sit facing the pad, arms straight ahead, elbows slightly bent.', 'Open your arms out to the sides and squeeze the back of your shoulders.', 'Come back slowly.'], care: 'Go light. Do not lean back to help.' },
-  dblateral: { name: 'Dumbbell lateral raise', off: true, group: 'shoulders', body: true, dumb: true, gear: 'Two light dumbbells', feel: 'Side of your shoulders', cues: ['Lift', 'Slowly down'], like: ['pikepush', 'upright'], aka: ['lateral raise', 'side raise', 'dumbbell side raise'],
+  dblateral: { name: 'Dumbbell lateral raise', off: true, group: 'shoulders', body: true, dumb: true, gear: 'Two light dumbbells', feel: 'Side of your shoulders', cues: ['Lift', 'Slowly down'], like: ['wallpike', 'upright'], aka: ['lateral raise', 'side raise', 'dumbbell side raise'],
     how: ['Stand tall, a dumbbell in each hand, elbows slightly bent.', 'Lift your arms out to the sides, up to shoulder height.', 'Lower slowly.'], care: 'Go light. No swinging, shoulders stay down.' },
   dbrear: { name: 'Dumbbell rear raise', off: true, group: 'shoulders', body: true, dumb: true, gear: 'Two light dumbbells', feel: 'Back of your shoulders', cues: ['Open', 'Slowly down'], like: ['pulldown'], aka: ['reverse fly', 'rear delt', 'rear raise', 'bent-over dumbbell raise', 'dumbbell reverse fly', 'dumbbell rear delt fly'],
     how: ['Bend forward at your hips, back flat, dumbbells hanging down.', 'Open your arms out to the sides, elbows slightly bent.', 'Lower slowly.'], care: 'Go light. Your body stays still.' },
@@ -199,6 +203,8 @@ const COOLDOWN = { upper: ['armacross', 'openhug', 'bodytwist'], lower: ['toetou
 
 // What did not fit the machine after all or what they swapped, and what does the same job. Saved workouts change along, once.
 const REPLACED = { onedl: 'legcurl', hipraise: 'legcurl', seatcrunch: 'kneeraise', highrow: 'pulldown' };
+// Way too hard, he said. Also once, the hard one stays in the list for later.
+const EASIER = { pikepush: 'wallpike' };
 
 // Everything that needs the arm pad comes last, so it goes on only once.
 const READY = [

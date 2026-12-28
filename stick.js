@@ -185,6 +185,9 @@ const STICK = (() => {
     pikepush: { at: 60, face: 0, cam: [22, 12], work: ['frontdelt', 'sidedelt', 'triceps'], gear: ['mat'], mat: [-68, 92], first: 'down',
       a: P({ hip: [-2, 85], lean: 131, head: 30, leg: { f: [-46, 14, 9], toe: 58 }, arm: { h: [66, 2.5, 21], pole: [-1, .6, .9] } }),
       b: P({ hip: [8, 78], lean: 145, head: 34, leg: { f: [-46, 14, 9], toe: 58 }, arm: { h: [66, 2.5, 21], pole: [-1, .6, .9] } }) },
+    wallpike: { at: 60, face: 0, cam: [-24, 9], work: ['frontdelt', 'sidedelt', 'triceps'], wall: 81, first: 'down',
+      a: P({ hip: [-14, 88], lean: 55, head: 16, leg: { f: [0, 4, 10], toe: 0 }, arm: { h: [78, 141, 20], pole: [-.3, -1, .6] } }),
+      b: P({ hip: [6, 88.8], lean: 59, head: 16, leg: { f: [0, 4, 10], toe: 0 }, arm: { h: [78, 141, 20], pole: [-.3, -1, .6] } }) },
     wristpush: { m: true, held: 'bar', at: 113, face: 180, cam: [24, 10], work: ['forearm'], cable: ['high', 'hands'], grip: 'long',
       a: P({ lean: 5, leg: { f: [0, 4, 15], toe: 0 }, arm: { h: [27, 98, 15], pole: [-1, -.6, .1], wrist: 42 } }),
       b: P({ lean: 5, leg: { f: [0, 4, 15], toe: 0 }, arm: { h: [27, 98, 15], pole: [-1, -.6, .1], wrist: -52 } }) },
@@ -413,6 +416,7 @@ const STICK = (() => {
     [f.a, f.b, f.c, f.d].forEach((p, i) => { if (!p) return; const j = solve(rigged(f, p, i ? 1 : 0)); for (const k in j) if (/^(hip|neck|hand|elbow|knee|toe|ankle)[RL]?$/.test(k)) for (const e of [-5, 5]) put(w(add(j[k], [e, e, 0]))); for (const e of [[11, 11], [-11, 11], [11, -11], [-11, -11]]) put(w(add(j.head, [...e, 0]))); });
     if (!mini && f.m) seeOf(f).forEach(put);
     if (!mini && f.gear && f.gear.includes('bag')) { put([f.at + 126, 60, 0]); put([f.at + 126, 200, 0]); }
+    if (!mini && f.wall) { put([f.at + f.wall, 0, -30]); put([f.at + f.wall, 178, 0]); }
     const pad = mini ? 4 : 5; return { x: box[0] - pad, w: box[1] - box[0] + pad * 2, y: box[2] - pad, h: box[3] - box[2] + pad * 2 };
   }
 
@@ -440,6 +444,7 @@ const STICK = (() => {
     if (f.grip === 'strap') { const S1 = cx.slice(-1), a = j['ankle' + S1], n = j['knee' + S1]; s.strap = [w(mid(a, n, .1)), sub(w(n), w(a))]; }
     if (cx) s.cable = [from, end, grip === 'curl' ? 12 : 9];
     if (f.mat) s.mat = [f.at + (f.mat[0] + f.mat[1]) / 2, 0, 0];
+    if (f.wall) s.wall = f.at + f.wall;
     if (gloves) { const t = time % LOOPS.punch.reduce((n, q) => n + q[1] + q[2], 0), hit = [170, 1140].map(h => t > h ? Math.exp(-(t - h) / 260) * Math.sin((t - h) / 75) : 0).reduce((a, b) => a + b, 0) * 2.2, X = f.at + 109, c = cos(hit), d = sin(hit); s.bag = [c, d, 0, 0, -d, c, 0, 0, 0, 0, 1, 0, X + 226 * d, 226 - 226 * c, 0, 1]; }
     return GYM.draw(ctx, s) ? now.cue : -1;
   }

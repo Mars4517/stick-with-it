@@ -9,7 +9,7 @@
 const KEY = 'stick-v3', DAY = 86400000, EX = Object.assign(Object.create(null), EXERCISES, CARDIO);
 const WEEK = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const app = document.getElementById('app');
-const fresh = () => ({ v: 3, workouts: [], draft: null, own: [], log: [], active: null, notes: {}, body: [], plateKg: 4.5, plates: 15, sound: true, rest: 0, morning: '08:00', told: '', toldAt: 0, greeted: false, stretched: 4 });
+const fresh = () => ({ v: 3, workouts: [], draft: null, own: [], log: [], active: null, notes: {}, body: [], plateKg: 4.5, plates: 15, sound: true, rest: 0, morning: '08:00', told: '', toldAt: 0, greeted: false, stretched: 5 });
 
 let S = fresh();      // everything that is saved, filled in at the bottom of this file
 let view = 'home';    // home, exercises, progress, settings, edit, pick, paste, train, finished, install
@@ -78,9 +78,9 @@ function bagFirst(items, early) {
   return bag ? [bag, ...l.slice(1)] : l;
 }
 // Once: what does not fit the machine makes room for what does. Already in the workout? Then it just goes.
-function fitMachine(items) {
+function fitMachine(items, other = REPLACED) {
   const has = new Set(items.map(x => x.ex));
-  return items.flatMap(x => { const ex = REPLACED[x.ex]; if (!ex) return [x]; if (has.has(ex)) return []; has.add(ex); return [{ ...newItem(ex, x.sets, x.reps), k: x.k }]; });
+  return items.flatMap(x => { const ex = other[x.ex]; if (!ex) return [x]; if (has.has(ex)) return []; has.add(ex); return [{ ...newItem(ex, x.sets, x.reps), k: x.k }]; });
 }
 // Makes any saved or pasted data safe to use, also after the app itself has changed.
 function tidy(raw) {
@@ -94,6 +94,7 @@ function tidy(raw) {
   s.draft = raw.draft ? tidyWorkout(raw.draft) : null;
   if (!(raw.stretched >= 2)) for (const w of [...s.workouts, s.draft]) if (w) w.items = bagFirst(w.items, raw.stretched === true);
   if (!(raw.stretched >= 4)) for (const w of [...s.workouts, s.draft]) if (w) w.items = fitMachine(w.items);
+  if (!(raw.stretched >= 5)) for (const w of [...s.workouts, s.draft]) if (w) w.items = fitMachine(w.items, EASIER);
   for (const [ex, t] of Object.entries(raw.notes || {})) if (EX[ex] && words(t, 80, '')) s.notes[ex] = words(t, 80, '');
   s.body = list(raw.body).map(b => ({ at: num(b && b.at, 0, 1e14, 0), kg: num(b && b.kg, 20, 400, 0) })).filter(b => b.at && b.kg);
   s.log = list(raw.log).map(l => ({ at: num(l && l.at, 0, 1e14, 0), id: l && isKey(l.id) ? l.id : '', name: words(l && l.name, 30, 'Workout'), mins: num(l && l.mins, 0, 600, 0), items: list(l && l.items).map(tidyDone).filter(Boolean) })).filter(l => l.items.length).sort((p, q) => p.at - q.at);
