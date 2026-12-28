@@ -281,10 +281,10 @@ const GYM = (() => {
       if (vU.x < -2.) { float k = .62 + .3 * noise(vP.xz * .06) + .16 * noise(vP.xz * .35) + .06 * noise(vP.xz * 1.7); float a = edge * .8; gl_FragColor = vec4(vC.rgb * k * .72 * a, a); return; }
       vec3 n = normalize(vN), eye = normalize(vec3(uCam.x * uCam.w, uCam.z, uCam.y * uCam.w)), sun = normalize(uSun), base = vC.rgb;
       if (vU.x >= 0.) { vec4 t = texture2D(uTex, vU); base = mix(base, t.rgb, t.a); }
-      if (dot(n, eye) < 0.) n = -n;
+      if (dot(n, eye) < 0. && uSoft < .5) n = -n;
       float day = max(dot(n, sun), 0.), sky = .5 + .5 * n.y, fill = max(dot(n, normalize(vec3(-eye.z, .3, eye.x))), 0.);
       vec3 c = base * (mix(.62, .92, sky) + .62 * day + .2 * fill);
-      if (uSoft > 0.) c = base * (mix(.66, .86, sky) + .26 * day);
+      if (uSoft > 0.) c = base * (mix(.34, .62, sky) + .44 * day + .08 * fill);
       float g = vC.a, sh = pow(max(dot(n, normalize(sun + eye)), 0.), mix(10., 60., g)), rim = pow(1. - max(dot(n, eye), 0.), 3.);
       c += vec3(.96, .98, 1.) * (sh * g * .75 + rim * (uSoft > 0. ? 0. : .2 + .2 * g)) + vec3(.6, .7, .8) * g * .16 * pow(max(n.y, 0.), 2.);
       gl_FragColor = vec4(min(c, 1.), 1.);
@@ -304,11 +304,18 @@ const GYM = (() => {
     const parts = {}; const put = (name, fn) => { const m = mesh(); fn(m); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); parts[name] = { b, n: m.n }; };
     for (const n in PARTS) if (n !== 'arm' && n !== 'handle') put(n, PARTS[n]);
     for (const n of ['arm', 'handle']) { put(n + 'R', m => PARTS[n](m, 1)); put(n + 'L', m => PARTS[n](m, -1)); }
+    // The person: the skin moves, so its places are sent every time. Head and hands keep their shape
+    const H = {}; if (HUMAN) {
+      const list = (type, data, how) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, how); return b; };
+      H.skin = { place: list(gl.ARRAY_BUFFER, HUMAN.total * 24, gl.DYNAMIC_DRAW), color: list(gl.ARRAY_BUFFER, HUMAN.total * 16, gl.DYNAMIC_DRAW), tris: null, n: 0, key: null }; const T = HUMAN.tris(HUMAN.SKIN); H.skin.tris = list(gl.ELEMENT_ARRAY_BUFFER, T, gl.STATIC_DRAW); H.skin.n = T.length;
+      const solid = names => { const n = names.reduce((s, k) => s + HUMAN.mesh[k].n, 0), v = new Float32Array(n * 6); let o = 0; for (const k of names) { const m = HUMAN.mesh[k]; for (let i = 0; i < m.n; i++) { v.set(m.P.subarray(i * 3, i * 3 + 3), o); v.set(m.D.subarray(i * 3, i * 3 + 3), o + 3); o += 6; } } const t = HUMAN.tris(names); return { place: list(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW), color: list(gl.ARRAY_BUFFER, HUMAN.paint(names), gl.STATIC_DRAW), tris: list(gl.ELEMENT_ARRAY_BUFFER, t, gl.STATIC_DRAW), n: t.length }; };
+      H.head = solid(HUMAN.HEAD); for (const k of HUMAN.HANDS) H[k] = solid([k]);
+    }
     for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
     const sheet = document.createElement('canvas'); sheet.width = sheet.height = 1024;
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    return { gl, canvas, u, parts, put, sheet, drawn: '', on: null };
+    return { gl, canvas, u, parts, H, put, sheet, drawn: '', on: null };
   }
 
   // The prints on the machine
@@ -333,11 +340,11 @@ const GYM = (() => {
   const turnY = d => { const c = Math.cos(d * rad), s = Math.sin(d * rad); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; };
   const along = (at, d) => { const y = unit(d), x = unit(cross(y, Math.abs(y[2]) > .9 ? [1, 0, 0] : [0, 0, 1])), z = cross(x, y); return [...x, 0, ...y, 0, ...z, 0, ...at, 1]; };
 
-  // s = { W, H, r, S, ox, oy (where the turning point lands), yaw, tilt, turn, mini, machine, pad, press, fly, leg, up, pin, plates, bar, curl, cable, strap, mat, wall, bag, rods, held }
+  // s = { W, H, r, S, ox, oy (where the turning point lands), yaw, tilt, turn, mini, machine, pad, press, fly, leg, up, pin, plates, bar, curl, cable, strap, mat, wall, bag, man, held }
   function draw(ctx, s) {
     if (G && G.gl.isContextLost()) G = null;
     if (!G && !(G = start())) return false;
-    const { gl, canvas, u, parts } = G, w = Math.round(s.W * s.r), h = Math.round(s.H * s.r);
+    const { gl, canvas, u, parts, H } = G, w = Math.round(s.W * s.r), h = Math.round(s.H * s.r);
     if (canvas.width < w || canvas.height < h) { canvas.width = Math.max(canvas.width, w); canvas.height = Math.max(canvas.height, h); }
     prints(s.plates, s.pin);
     gl.viewport(0, canvas.height - h, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, canvas.height - h, w, h);
@@ -348,8 +355,20 @@ const GYM = (() => {
     const y1 = (s.yaw - 38) * rad; gl.uniform3f(u.uSun, Math.sin(y1) * .62, .95, Math.cos(y1) * .62); gl.uniform4f(u.uFlat, 0, 0, 0, 0); gl.uniform1f(u.uShadow, 0); gl.uniform1f(u.uGrow, 0);
     let last = null;
     const show = (name, M = ID, tint = null) => { const p = parts[name]; if (last !== p) { last = p; gl.bindBuffer(gl.ARRAY_BUFFER, p.b); [3, 3, 4, 2].reduce((o, n, i) => { gl.vertexAttribPointer(i, n, gl.FLOAT, false, 48, o); return o + n * 4; }, 0); } gl.uniform4f(u.uA, 0, 0, 0, 0); gl.uniformMatrix4fv(u.uM, false, M); gl.uniform4f(u.uTint, ...(tint || [0, 0, 0, -1])); gl.uniform1f(u.uSoft, 0); gl.drawArrays(gl.TRIANGLES, 0, p.n); };
-    const rod = (a, b, r, col, r2 = r) => { show0(); gl.uniform4f(u.uA, ...a, r); gl.uniform4f(u.uB, ...b, r2); gl.uniform4f(u.uTint, ...col); gl.uniform1f(u.uSoft, 1); gl.drawArrays(gl.TRIANGLES, 0, parts.unit.n); };
+    const rod = (a, b, r, col, r2 = r) => { show0(); gl.uniform4f(u.uA, ...a, r); gl.uniform4f(u.uB, ...b, r2); gl.uniform4f(u.uTint, ...col); gl.uniform1f(u.uSoft, 0); gl.drawArrays(gl.TRIANGLES, 0, parts.unit.n); };
     const show0 = () => { const p = parts.unit; if (last !== p) { last = p; gl.bindBuffer(gl.ARRAY_BUFFER, p.b); [3, 3, 4, 2].reduce((o, n, i) => { gl.vertexAttribPointer(i, n, gl.FLOAT, false, 48, o); return o + n * 4; }, 0); } };
+
+    // The person. s.man = { pose, world (where he stands), work, one, key }
+    const man = s.man; if (man) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, H.skin.place); gl.bufferSubData(gl.ARRAY_BUFFER, 0, HUMAN.skin(man.pose));
+      if (H.skin.key !== man.key) { H.skin.key = man.key; gl.bindBuffer(gl.ARRAY_BUFFER, H.skin.color); gl.bufferSubData(gl.ARRAY_BUFFER, 0, HUMAN.paint(HUMAN.SKIN, man.work, man.one)); }
+    }
+    const skin = (h, M) => {
+      gl.bindBuffer(gl.ARRAY_BUFFER, h.place); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); gl.bindBuffer(gl.ARRAY_BUFFER, h.color); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 16, 0); gl.disableVertexAttribArray(3); gl.vertexAttrib2f(3, -1, -1);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, h.tris); gl.uniform4f(u.uA, 0, 0, 0, 0); gl.uniformMatrix4fv(u.uM, false, M); gl.uniform4f(u.uTint, 0, 0, 0, -1); gl.uniform1f(u.uSoft, 1); gl.drawElements(gl.TRIANGLES, h.n, gl.UNSIGNED_SHORT, 0); gl.enableVertexAttribArray(3); last = null;
+    };
+    const four = m => [m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, m[9], m[10], m[11], 1];
+    const person = () => { skin(H.skin, man.world); skin(H.head, mul(man.world, four(man.pose.head))); for (const [k, m] of man.pose.hands) skin(H[k], mul(man.world, four(m))); };
 
     const T = 74 / s.plates, py = i => 10 + (s.plates - i + .5) * T + (i <= s.pin ? s.up : 0); // the middle of a plate
     const swing = around(PRESS, turnZ(s.press == null ? REST : s.press)), fly = k => mul(swing, around([42, 0, k * FLY], turnY(k * (s.fly || 0)))), legM = around(KNEE, turnZ(s.leg == null ? 11 : s.leg));
@@ -366,7 +385,7 @@ const GYM = (() => {
       if (s.bar) show('latbar', move(...s.bar)); if (s.curl) show('curlbar', move(...s.curl));
       if (s.strap) show('strap', along(...s.strap));
       if (s.cable) { const [a, b, c] = s.cable, d = sub(b, a), L = len(d), n = unit(d), k = Math.min(L * .4, c || 8); rod(a, add(b, n, -k), .45, C.cable); rod(add(b, n, -k), add(b, n, -k), 1.9, C.plastic); show('link', along(add(b, n, -k), n)); }
-      for (const [a, b, r, col, r2] of s.rods) rod(a, b, r, typeof col === 'string' ? C[col] : col, r2);
+      if (man) person();
     };
     // Floor, then the shadow on it (each spot only once), then everything
     if (!s.mini) {
@@ -384,5 +403,5 @@ const GYM = (() => {
   }
   PARTS.nums = m => print(m, [TOWER + 14.72, 47, 7.1], [1.3, 0, -5], [0, 74, 0], 'nums', C.shroud); // on the left cover, right beside the opening, from the first to the last plate
 
-  return { draw, REST, PRESS, GRIP, FLY, FOAMZ, KNEE, ARM, LOW, HIGH, C, ready: () => !!(G || (G = start())) };
+  return { draw, REST, PRESS, GRIP, FLY, FOAMZ, KNEE, ARM, LOW, HIGH, C, ready: () => HUMAN && !!(G || (G = start())) };
 })();
