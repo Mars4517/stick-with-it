@@ -115,24 +115,24 @@ const GYM = (() => {
       tube(m, [[TOWER, 4.4, -40], [TOWER, 4.4, 40]], [4.4, 3.4], C.frame); both(s => box(m, [TOWER, 4.4, s * 41], [9.2, 7, 5], 2.2, C.plastic));
       print(m, [138 - 14, 8.75, 0], [0, 0, -5], [-16, 0, 0], 'warn');
       box(m, [129, 9.4, 0], [23, 1.1, 54], .5, C.plastic); print(m, [129, 10.02, 0], [0, 0, -52], [-21, 0, 0], 'plate', C.plastic); both(s => bolt(m, [118, 9, s * 4.8], [0, 0, s]));
-      // The weight tower: two round covers with a gap on both sides
-      const rim = (a, k) => [TOWER + Math.cos(a) * 20 * k, Math.sin(a) * 15.5 * k];
-      for (const side of [0, Math.PI]) {
-        const from = side - 74 * rad, to = side + 74 * rad, N = 22;
+      // The weight tower: a round cover on the left and on the right. The opening between them faces the seat, with the same gap at the back.
+      const rim = (a, k = 1) => [TOWER + Math.cos(a) * 15.5 * k, Math.sin(a) * 20 * k], out = a => unit([Math.cos(a) / 15.5, 0, Math.sin(a) / 20]);
+      for (const s of [1, -1]) {
+        const side = s * 90 * rad, from = side - 77.6 * rad, to = side + 77.6 * rad, N = 22;
         for (let i = 0; i < N; i++) {
-          const a = from + (to - from) * i / N, b = from + (to - from) * (i + 1) / N, [ax, az] = rim(a, 1), [bx, bz] = rim(b, 1), na = unit([Math.cos(a) / 20, 0, Math.sin(a) / 15.5]), nb = unit([Math.cos(b) / 20, 0, Math.sin(b) / 15.5]);
+          const a = from + (to - from) * i / N, b = from + (to - from) * (i + 1) / N, [ax, az] = rim(a), [bx, bz] = rim(b), na = out(a), nb = out(b);
           quad(m, [[ax, 8, az], [bx, 8, bz], [bx, 191, bz], [ax, 191, az]], [na, nb, nb, na], C.shroud);
           const [cx, cz] = rim(a, .95), [dx, dz] = rim(b, .95), ia = na.map(v => -v), ib = nb.map(v => -v), up = [0, 1, 0];
           quad(m, [[cx, 8, cz], [dx, 8, dz], [dx, 191, dz], [cx, 191, cz]], [ia, ib, ib, ia], C.inside);
           quad(m, [[ax, 191, az], [bx, 191, bz], [dx, 191, dz], [cx, 191, cz]], [up, up, up, up], C.shroud);
-          tri(m, [TOWER + Math.cos(side) * 6, 189.5, 0], [cx, 189.5, cz], [dx, 189.5, dz], up, up, up, C.frame);
+          tri(m, [TOWER, 189.5, s * 6], [cx, 189.5, cz], [dx, 189.5, dz], up, up, up, C.frame);
         }
-        for (const e of [from, to]) { const [ax, az] = rim(e, 1), [cx, cz] = rim(e, .95), n = [-Math.cos(side), 0, 0]; quad(m, [[ax, 8, az], [cx, 8, cz], [cx, 191, cz], [ax, 191, az]], [n, n, n, n], C.shroud); }
+        for (const e of [from, to]) { const [ax, az] = rim(e), [cx, cz] = rim(e, .95), n = [0, 0, -s]; quad(m, [[ax, 8, az], [cx, 8, cz], [cx, 191, cz], [ax, 191, az]], [n, n, n, n], C.shroud); }
+        for (let i = 0; i < 21; i++) { const a = side - 74.6 * rad + 149.2 * rad * i / 21, b = side - 74.6 * rad + 149.2 * rad * (i + 1) / 21, [ax, az] = rim(a, .985), [bx, bz] = rim(b, .985), na = out(a), nb = out(b); quad(m, [[ax, 9, az], [bx, 9, bz], [bx, 190, bz], [ax, 190, az]], [na, nb, nb, na], C.shroud); } // a second skin, so no light comes through the seams
+        for (const [d, y] of [[24, 184], [156, 184], [42, 13], [138, 13]]) { const [x, z] = rim(s * d * rad); bolt(m, [x, y, z], out(s * d * rad), 1); }
       }
-      for (const side of [0, Math.PI]) for (let i = 0; i < 21; i++) { const a = side - 71 * rad + 142 * rad * i / 21, b = side - 71 * rad + 142 * rad * (i + 1) / 21, [ax, az] = rim(a, .985), [bx, bz] = rim(b, .985), na = unit([Math.cos(a) / 20, 0, Math.sin(a) / 15.5]), nb = unit([Math.cos(b) / 20, 0, Math.sin(b) / 15.5]); quad(m, [[ax, 9, az], [bx, 9, bz], [bx, 190, bz], [ax, 190, az]], [na, nb, nb, na], C.shroud); } // a second skin, so no light comes through the seams
-      both(s => { for (const x of [-15, 15]) bolt(m, [TOWER + x, 184, s * 10.6], unit([x, 0, s * 17]), 1); });
-      for (const x of [-3.4, 3.4]) tube(m, [[TOWER + x, 6, 0], [TOWER + x, 188, 0]], 1.1, C.chrome, { seg: 10 });
-      box(m, [TOWER, 187, 0], [12, 4, 26], 1, C.frame); box(m, [TOWER, 6.5, 0], [26, 4, 22], 1, C.frame);
+      both(s => tube(m, [[TOWER, 6, s * 6], [TOWER, 188, s * 6]], 1.3, C.chrome, { seg: 12 }));
+      box(m, [TOWER, 187, 0], [12, 4, 28], 1, C.frame); box(m, [TOWER, 187, 0], [26, 4, 7], 1, C.frame); box(m, [TOWER, 190, 0], [27.5, 1.4, 11], .4, C.frame); box(m, [TOWER, 6.5, 0], [20, 4, 24], 1, C.frame);
       // Uprights and the bar on top, up to the high pulley
       tube(m, bend([[TOWER + 14, 184, 0], [14, 185, 0], [40, 193, 0], [91, 214, 0]], 20, 8), [4.4, 4.7], C.frame); ball(m, [91, 214, 0], 4.4, C.plastic);
       box(m, [12, 190, 0], [18, 1.2, 8], .5, C.frame); for (const x of [6, 18]) bolt(m, [x, 190.6, 0], [0, 1, 0]);
@@ -214,8 +214,22 @@ const GYM = (() => {
       for (let i = 0; i < 4; i++) { const a = i * 90 * rad + .8, c = Math.cos(a), d = Math.sin(a); tube(m, [[c * (r + .5), 148, d * (r + .5)], [c * (r + .5), 164, d * (r + .5)], [c * r * .6, 174, d * r * .6], [0, 193, 0]], [.4, 1.8], C.strap, { seg: 6 }); }
       ball(m, [0, 194, 0], 1.6, C.steel); chain(m, [0, 194, 0], [0, 226, 0], 0, 1.3);
     },
-    plate1(m) { box(m, [0, 0, 0], [23, 1, 18], .12, C.plate); },
-    pin(m) { both(s => tube(m, bend([[1, 0, s * 8], [1, 0, s * 17], [1, -4.5, s * 19.5]], 2, 4), .75, C.steel, { seg: 8, round: true })); },
+    // One weight plate, one high (stretched to size), with half a pin hole at the bottom and the rest of it in the plate below
+    plate1(m) { box(m, [0, 0, 0], [22, 1, 23], .015, C.plate); },
+    hole(m) {
+      const n = [1, 0, 0], x = 11.06, w = .78, N = 10, arch = (y, h, s) => { for (let i = 0; i < N; i++) { const a = i / N * Math.PI, b = (i + 1) / N * Math.PI; tri(m, [x, y, 0], [x, y + s * Math.sin(a) * h, Math.cos(a) * w], [x, y + s * Math.sin(b) * h, Math.cos(b) * w], n, n, n, C.inside); } };
+      quad(m, [[x, -.5, -w], [x, -.5, w], [x, -.3, w], [x, -.3, -w]], [n, n, n, n], C.inside); arch(-.3, .17, 1); arch(.5, .13, -1);
+      quad(m, [[x, -.5, -11.4], [x, -.5, 11.4], [x, -.482, 11.4], [x, -.482, -11.4]], [n, n, n, n], C.inside); // the seam
+    },
+    // The top weight is another block: thicker, a bit smaller and set back, with a seam across it and the bolt of the cable on top. 0 = its underside
+    top(m) { box(m, [-1, 3.3, 0], [18.8, 6.2, 20.6], .5, C.plate); },
+    stud(m) {
+      const n = [1, 0, 0], x = 8.46, bar = (y, z, h, w) => quad(m, [[x, y - h, z - w], [x, y - h, z + w], [x, y + h, z + w], [x, y + h, z - w]], [n, n, n, n], C.inside);
+      bar(3.3, 0, .07, 9.8); bar(2.1, 2.1, 1.7, .07); bar(2.1, -2.1, 1.7, .07);
+      lathe(m, [0, 6.4, 0], [0, 1, 0], [[.9, 0], [.9, 3.4]], C.steel, 10); lathe(m, [0, 8.6, 0], [0, 1, 0], [[.01, 0], [1.7, 0], [1.7, 1.5], [.01, 1.5]], C.steel, 6);
+    },
+    // The pin: straight in, and outside it bends down
+    pin(m) { tube(m, bend([[4, 0, 0], [13.6, 0, 0], [15.2, -4.6, -1.5]], 2, 5), .62, C.steel, { seg: 10, round: true }); },
     link(m) { chain(m, [0, 0, 0], [0, 9, 0]); },
     floor(m) { const n = [0, 1, 0]; quad(m, [[-300, 0, -300], [300, 0, -300], [300, 0, 300], [-300, 0, 300]], [n, n, n, n], [.66, .64, .6, 0], Array(4).fill([-3, -3])); },
     unit(m) { // a rod from 0 to 1 with ball ends; the last number says which end a point belongs to
@@ -244,7 +258,7 @@ const GYM = (() => {
       if (uShadow > 0.) p = vec3(p.x - uSun.x / uSun.y * p.y, .12, p.z - uSun.z / uSun.y * p.y);
       vN = n; vP = p; vec3 q = p - uTurn;
       float d = q.x * uCam.x + q.z * uCam.y; vec3 v = vec3(q.x * uCam.y - q.z * uCam.x, q.y * uCam.w - d * uCam.z, q.y * uCam.z + d * uCam.w);
-      v.xy /= 1. - v.z / uFar;
+      v /= 1. - v.z / uFar; // the depth too, or tall parts cut through each other
       gl_Position = vec4(v.xy * uFit.xy + uFit.zw, -v.z / 900., 1.);
     }`;
   const FRAG = `
@@ -287,7 +301,6 @@ const GYM = (() => {
     const sheet = document.createElement('canvas'); sheet.width = sheet.height = 1024;
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    // Numbers beside the slot: on the back cover on your right, on the front cover on your left
     return { gl, canvas, u, parts, put, sheet, drawn: '', on: null };
   }
 
@@ -331,14 +344,15 @@ const GYM = (() => {
     const rod = (a, b, r, col, r2 = r) => { show0(); gl.uniform4f(u.uA, ...a, r); gl.uniform4f(u.uB, ...b, r2); gl.uniform4f(u.uTint, ...col); gl.uniform1f(u.uSoft, 1); gl.drawArrays(gl.TRIANGLES, 0, parts.unit.n); };
     const show0 = () => { const p = parts.unit; if (last !== p) { last = p; gl.bindBuffer(gl.ARRAY_BUFFER, p.b); [3, 3, 4, 2].reduce((o, n, i) => { gl.vertexAttribPointer(i, n, gl.FLOAT, false, 48, o); return o + n * 4; }, 0); } };
 
-    const T = 74 / s.plates, py = i => 10 + (s.plates - i + .5) * T + (i <= s.pin ? s.up : 0);
+    const T = 74 / s.plates, py = i => 10 + (s.plates - i + .5) * T + (i <= s.pin ? s.up : 0); // the middle of a plate
     const swing = around(PRESS, turnZ(s.press == null ? REST : s.press)), fly = k => mul(swing, around([42, 0, k * FLY], turnY(k * (s.fly || 0)))), legM = around(KNEE, turnZ(s.leg == null ? 11 : s.leg));
     const held = s.held || '', all = pass => {
       if (s.machine) {
         show('base'); show('posts'); if (s.pad) show('pad'); show('swing', swing); show('armR', fly(1)); show('armL', fly(-1)); show('handleR', fly(1)); show('handleL', fly(-1)); show('leg', legM); show('rolls', legM);
         if (!s.bar) show('latbar', move(92, 221, 0)); if (!s.curl) { show('curlbar', move(127, 12.6, 0)); }
-        for (let i = 1; i <= s.plates; i++) show('plate1', move(TOWER, py(i), 0, T * .92), i <= s.pin ? C.up : null);
-        show('pin', move(TOWER, py(s.pin), 0)); if (pass) show('nums');
+        for (let i = 2; i <= s.plates; i++) { const M = move(TOWER, py(i), 0, T); show('plate1', M, i <= s.pin ? C.up : null); if (pass) show('hole', M); }
+        const head = move(TOWER, py(1) - T / 2 + .35, 0); show('top', head, C.up); if (pass) show('stud', head);
+        show('pin', move(TOWER, py(s.pin) - T / 2 + .7, 0)); if (pass) show('nums');
       }
       if (s.mat) show('mat', move(...s.mat)); if (s.bag) show('bag', s.bag);
       if (s.bar) show('latbar', move(...s.bar)); if (s.curl) show('curlbar', move(...s.curl));
@@ -360,9 +374,7 @@ const GYM = (() => {
     ctx.drawImage(canvas, 0, 0, w, h, 0, 0, s.W, s.H);
     return true;
   }
-  PARTS.nums = m => { // from the first to the last plate
-    print(m, [TOWER - 9.4, 47, 13.95], [5.6, 0, 1.75], [0, 74, 0], 'nums', C.shroud); print(m, [TOWER + 9.4, 47, -13.95], [-5.6, 0, -1.75], [0, 74, 0], 'nums', C.shroud);
-  };
+  PARTS.nums = m => print(m, [TOWER + 14.72, 47, 7.1], [1.3, 0, -5], [0, 74, 0], 'nums', C.shroud); // on the left cover, right beside the opening, from the first to the last plate
 
   return { draw, REST, PRESS, GRIP, FLY, FOAMZ, KNEE, ARM, LOW, HIGH, C, ready: () => !!(G || (G = start())) };
 })();
