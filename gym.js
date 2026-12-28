@@ -251,6 +251,16 @@ const GYM = (() => {
 
   /* ---------- Graphics chip ---------- */
 
+  // His shadow on himself, the pads and the mat: a picture seen from the sun, that only says how far away he is
+  const SUNSIDE = `vec3 sunside(vec3 p) { vec3 L = normalize(uSun), r = normalize(vec3(L.z, 0., -L.x)), q = p - uTurn; return vec3(dot(q, r), dot(q, cross(L, r)), -dot(q, L)) / 130.; }`;
+  const LIT = SUNSIDE + `
+    uniform sampler2D uDepth; uniform float uSunny;
+    float lit(vec3 p, vec3 n) {
+      if (uSunny < .5) return 1.; vec3 s = sunside(p + n * 1.3) * .5 + .5; if (abs(s.x - .5) > .49 || abs(s.y - .5) > .49) return 1.;
+      float a = 0., z = s.z - .0022, spin = fract(sin(dot(gl_FragCoord.xy, vec2(12.99, 78.23))) * 43758.5) * 1.5;
+      for (int i = 0; i < 9; i++) { float k = float(i), t = k * 2.4 + spin; a += step(z, texture2D(uDepth, s.xy + vec2(cos(t), sin(t)) * sqrt((k + .5) / 9.) * .0034).r); }
+      return a / 9.;
+    }`;
   const VERT = `
     attribute vec3 aP, aN; attribute vec4 aC; attribute vec2 aU;
     uniform mat4 uM; uniform vec4 uCam; uniform vec3 uTurn; uniform vec4 uFit; uniform float uFar, uGrow, uShadow; uniform vec4 uA, uB; uniform vec3 uSun; uniform vec4 uTint;
@@ -271,7 +281,7 @@ const GYM = (() => {
   const FRAG = `
     precision highp float;
     varying vec3 vN; varying vec4 vC; varying vec2 vU; varying vec3 vP;
-    uniform sampler2D uTex; uniform vec4 uCam; uniform vec3 uSun, uTurn; uniform vec4 uFlat; uniform float uShadow, uSoft;
+    uniform sampler2D uTex; uniform vec4 uCam; uniform vec3 uSun, uTurn; uniform vec4 uFlat; uniform float uShadow, uSoft; ${LIT}
     float h(vec2 p) { return fract(sin(dot(p, vec2(12.99, 78.23))) * 43758.5); }
     float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h(i), h(i + vec2(1., 0.)), f.x), mix(h(i + vec2(0., 1.)), h(i + vec2(1., 1.)), f.x), f.y); }
     void main() {
@@ -282,13 +292,64 @@ const GYM = (() => {
       vec3 n = normalize(vN), eye = normalize(vec3(uCam.x * uCam.w, uCam.z, uCam.y * uCam.w)), sun = normalize(uSun), base = vC.rgb;
       if (vU.x >= 0.) { vec4 t = texture2D(uTex, vU); base = mix(base, t.rgb, t.a); }
       if (dot(n, eye) < 0. && uSoft < .5) n = -n;
-      float day = max(dot(n, sun), 0.), sky = .5 + .5 * n.y, fill = max(dot(n, normalize(vec3(-eye.z, .3, eye.x))), 0.);
-      vec3 c = base * (mix(.62, .92, sky) + .62 * day + .2 * fill);
-      if (uSoft > 0.) c = base * (mix(.34, .62, sky) + .44 * day + .08 * fill);
+      float sunny = lit(vP, n), day = max(dot(n, sun), 0.) * sunny, sky = .5 + .5 * n.y, fill = max(dot(n, normalize(vec3(-eye.z, .3, eye.x))), 0.);
+      vec3 c = base * (mix(.62, .92, sky) * mix(.68, 1., sunny) + .62 * day + .2 * fill);
       float g = vC.a, sh = pow(max(dot(n, normalize(sun + eye)), 0.), mix(10., 60., g)), rim = pow(1. - max(dot(n, eye), 0.), 3.);
-      c += vec3(.96, .98, 1.) * (sh * g * .75 + rim * (uSoft > 0. ? 0. : .2 + .2 * g)) + vec3(.6, .7, .8) * g * .16 * pow(max(n.y, 0.), 2.);
+      c += vec3(.96, .98, 1.) * (sh * g * .75 * sunny + rim * (.2 + .2 * g)) + vec3(.6, .7, .8) * g * .16 * pow(max(n.y, 0.), 2.);
       gl_FragColor = vec4(min(c, 1.), 1.);
     }`;
+
+  // The person has his own way of drawing: a photo of skin, a picture of all small bumps, and light that goes a little into the skin
+  const VERT2 = `
+    attribute vec3 aP, aN; attribute vec4 aC; attribute vec2 aU;
+    uniform mat4 uM; uniform vec4 uCam; uniform vec3 uTurn; uniform vec4 uFit; uniform float uFar, uShadow; uniform vec3 uSun;
+    varying vec3 vN, vP; varying vec4 vC; varying vec2 vU; ${SUNSIDE}
+    void main() {
+      vec3 p = (uM * vec4(aP, 1.)).xyz; vN = (uM * vec4(aN, 0.)).xyz; vC = aC; vU = aU;
+      if (uShadow > 1.5) { vP = p; gl_Position = vec4(sunside(p), 1.); return; }
+      if (uShadow > 0.) p = vec3(p.x - uSun.x / uSun.y * p.y, .12, p.z - uSun.z / uSun.y * p.y);
+      vP = p; vec3 q = p - uTurn;
+      float d = q.x * uCam.x + q.z * uCam.y; vec3 v = vec3(q.x * uCam.y - q.z * uCam.x, q.y * uCam.w - d * uCam.z, q.y * uCam.z + d * uCam.w);
+      v /= 1. - v.z / uFar;
+      gl_Position = vec4(v.xy * uFit.xy + uFit.zw, -v.z / 900., 1.);
+    }`;
+  const FRAG2 = `
+    #extension GL_OES_standard_derivatives : enable
+    precision highp float;
+    varying vec3 vN, vP; varying vec4 vC; varying vec2 vU;
+    uniform sampler2D uSkin, uBumps, uBits; uniform vec4 uCam; uniform vec3 uSun, uTurn; uniform float uShadow, uSoft; ${LIT}
+    vec3 real(vec3 c) { return c * c * (.3 + .7 * c); } // from screen colors to light, and back below
+    void main() {
+      if (uShadow > 0.) { gl_FragColor = vec4(0., 0., 0., .42 * (1. - smoothstep(70., 175., length(vP.xz - uTurn.xz)))); return; }
+      vec3 n = normalize(vN), eye = normalize(vec3(uCam.x * uCam.w, uCam.z, uCam.y * uCam.w)), sun = normalize(uSun);
+      float kind = floor(vC.z + .5), open = vC.x, alpha = 1.; vec3 base; float shine = .16, hard = 18., soft = 0.;
+      if (kind < .5) {
+        base = real(texture2D(uSkin, vU).rgb); soft = 1.; shine = .3; hard = 22.;
+        #ifdef GL_OES_standard_derivatives
+        vec3 b = texture2D(uBumps, vU).xyz * 2. - 1., dx = dFdx(vP), dy = dFdy(vP); vec2 ux = dFdx(vU), uy = dFdy(vU);
+        vec3 px = cross(dy, n), py = cross(n, dx), t = px * ux.x + py * uy.x, bt = px * ux.y + py * uy.y; float big = max(dot(t, t), dot(bt, bt));
+        if (big > 0.) { float k = inversesqrt(big); n = normalize(n * b.z + (t * b.x - bt * b.y) * k * BUMP); }
+        #endif
+      }
+      else if (kind < 1.5) { float band = step(vU.x, .156), seam = max(1. - abs(vU.x - .156) * 260., 1. - abs(vU.y - .042) * 420.); base = mix(vec3(.05, .066, .086), vec3(.022, .028, .036), band) * (1. - .5 * clamp(seam, 0., 1.)); shine = .05; hard = 8.; }
+      else if (kind > 4.5) { float cuff = 1. - smoothstep(.3, .315, vU.x), line = max(1. - abs(vU.x - .3) * 90., 1. - abs(vU.x - .08) * 90.); base = mix(real(vec3(.36, .68, .95)), vec3(.62, .66, .7), cuff) * (1. - .55 * clamp(line, 0., 1.)); shine = .38; hard = 26.; } // boxing glove with a light cuff
+      else { vec4 t = texture2D(uBits, vU); alpha = t.a; base = real(t.rgb / max(t.a, .01)); if (kind < 2.5) { shine = .15; alpha = 1.; } else if (kind < 3.5) { shine = 1.2; hard = 90.; alpha = 1.; } else { shine = .22; hard = 14.; } }
+      if (kind > .5 && kind < 1.5 && !gl_FrontFacing) { n = -n; open *= .35; }
+      if (kind > 3.5 && kind < 4.5) { if (uSoft < .5 ? alpha < .55 : alpha >= .55 || alpha < .02) discard; if (uSoft < .5) alpha = 1.; if (dot(n, eye) < 0.) n = -n; }
+      base = mix(base, vec3(1., .125, .004) * (.7 + .7 * dot(base, vec3(.33))), vC.y * .94);
+      float sunny = lit(vP, normalize(vN)), d = dot(n, sun), side = max(dot(n, normalize(vec3(-eye.z, .25, eye.x))), 0.), back = max(dot(n, normalize(vec3(-sun.x, .35, -sun.z))), 0.);
+      vec3 wrap = soft > .5 ? vec3(.34, .16, .1) : vec3(.12), day = clamp((d + wrap) / (1. + wrap), 0., 1.) * mix(.55, 1., open) * mix(soft > .5 ? vec3(.07, .02, .015) : vec3(0.), vec3(1.), sunny);
+      vec3 shade = mix(vec3(open), pow(vec3(open), vec3(.72, 1.06, 1.16)), soft); // folds in skin go red, not grey
+      vec3 light = vec3(1.95, 1.86, 1.74) * day + shade * (mix(vec3(.2, .19, .19), vec3(.42, .47, .54), .5 + .5 * n.y) + vec3(.3, .32, .36) * side + vec3(.2, .26, .34) * back);
+      vec3 c = base * light; float face = max(dot(n, eye), 0.), sh = pow(max(dot(n, normalize(sun + eye)), 0.), hard);
+      c += vec3(1., .97, .92) * shine * open * (sh * step(0., d) * sunny * (.25 + .75 * pow(1. - face, 2.)) + .3 * pow(1. - face, 4.) * (.4 + .6 * max(n.y, 0.)));
+      c = c * (1. + c * .12) / (1. + c * .62); c = sqrt(max(c, 0.)); // bright spots never burn out
+      gl_FragColor = vec4(min(c, 1.) * alpha, alpha);
+    }`.replace('BUMP', '.75');
+
+  // His pictures are read in the background. Until then nothing is drawn, and when one is broken he gets one plain color there
+  const pics = {}; let waiting = 0, whenReady = () => {};
+  if (HUMAN && typeof Image !== 'undefined' && typeof document !== 'undefined') for (const [k, src] of Object.entries(HUMAN.pictures)) { waiting++; const i = new Image(), done = ok => { pics[k] = ok ? i : null; if (!--waiting) { if (G) G = null; whenReady(); } }; i.onload = () => done(true); i.onerror = () => done(false); i.src = src; }
 
   let G = null, dead = false;
   function start() {
@@ -300,22 +361,40 @@ const GYM = (() => {
     const prog = gl.createProgram();
     try { gl.attachShader(prog, make(gl.VERTEX_SHADER, VERT)); gl.attachShader(prog, make(gl.FRAGMENT_SHADER, FRAG)); } catch (e) { if (!gl.isContextLost()) { dead = true; console.warn('3D: ' + e.message); } return null; }
     ['aP', 'aN', 'aC', 'aU'].forEach((n, i) => gl.bindAttribLocation(prog, i, n)); gl.linkProgram(prog); gl.useProgram(prog);
-    const u = {}; for (const n of ['uM', 'uCam', 'uTurn', 'uFit', 'uFar', 'uGrow', 'uShadow', 'uA', 'uB', 'uSun', 'uTint', 'uTex', 'uFlat', 'uSoft']) u[n] = gl.getUniformLocation(prog, n);
+    const u = {}; for (const n of ['uM', 'uCam', 'uTurn', 'uFit', 'uFar', 'uGrow', 'uShadow', 'uA', 'uB', 'uSun', 'uTint', 'uTex', 'uFlat', 'uDepth', 'uSunny', 'uSoft']) u[n] = gl.getUniformLocation(prog, n);
+    let man = null; if (HUMAN) {
+      gl.getExtension('OES_standard_derivatives'); const p2 = gl.createProgram(), u2 = {};
+      try { gl.attachShader(p2, make(gl.VERTEX_SHADER, VERT2)); gl.attachShader(p2, make(gl.FRAGMENT_SHADER, FRAG2)); } catch (e) { if (!gl.isContextLost()) { dead = true; console.warn('3D: ' + e.message); } return null; }
+      ['aP', 'aN', 'aC', 'aU'].forEach((n, i) => gl.bindAttribLocation(p2, i, n)); gl.linkProgram(p2); gl.useProgram(p2);
+      for (const n of ['uM', 'uCam', 'uTurn', 'uFit', 'uFar', 'uShadow', 'uSun', 'uSoft', 'uSkin', 'uBumps', 'uBits', 'uDepth', 'uSunny']) u2[n] = gl.getUniformLocation(p2, n);
+      [['uSkin', 'skin', [225, 175, 145, 255]], ['uBumps', 'bumps', [128, 128, 255, 255]], ['uBits', 'bits', [60, 60, 64, 255]]].forEach(([name, k, plain], i) => {
+        gl.uniform1i(u2[name], i + 1); gl.activeTexture(gl.TEXTURE1 + i); gl.bindTexture(gl.TEXTURE_2D, gl.createTexture()); gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, k === 'bits');
+        if (pics[k]) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, pics[k]); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(plain));
+        for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, pics[k] ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v); if (pics[k]) gl.generateMipmap(gl.TEXTURE_2D);
+      });
+      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.activeTexture(gl.TEXTURE0); man = { prog: p2, u: u2, sun: null };
+      if (gl.getExtension('WEBGL_depth_texture')) { // no such thing on this phone: then only the shadow on the floor
+        const size = 1024, f = gl.createFramebuffer(), t = [gl.createTexture(), gl.createTexture()]; gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.activeTexture(gl.TEXTURE4);
+        t.forEach((x, i) => { gl.bindTexture(gl.TEXTURE_2D, x); if (i) gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT, size, size, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, size, size, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); for (const [a, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, v); gl.framebufferTexture2D(gl.FRAMEBUFFER, i ? gl.DEPTH_ATTACHMENT : gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, x, 0); });
+        if (gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE) man.sun = { f, size, depth: t[1] }; gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.activeTexture(gl.TEXTURE0);
+      }
+      for (const [p, q] of [[p2, u2], [prog, u]]) { gl.useProgram(p); gl.uniform1i(q.uDepth, 4); gl.uniform1f(q.uSunny, 0); }
+    }
     const parts = {}; const put = (name, fn) => { const m = mesh(); fn(m); const b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(m.v), gl.STATIC_DRAW); parts[name] = { b, n: m.n }; };
     for (const n in PARTS) if (n !== 'arm' && n !== 'handle') put(n, PARTS[n]);
     for (const n of ['arm', 'handle']) { put(n + 'R', m => PARTS[n](m, 1)); put(n + 'L', m => PARTS[n](m, -1)); }
-    // The person: the skin moves, so its places are sent every time. Head and hands keep their shape
+    // The person: his skin moves, so its places are sent every time. The gloves keep their shape
     const H = {}; if (HUMAN) {
-      const list = (type, data, how) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, how); return b; };
-      H.skin = { place: list(gl.ARRAY_BUFFER, HUMAN.total * 24, gl.DYNAMIC_DRAW), color: list(gl.ARRAY_BUFFER, HUMAN.total * 16, gl.DYNAMIC_DRAW), tris: null, n: 0, key: null }; const T = HUMAN.tris(HUMAN.SKIN); H.skin.tris = list(gl.ELEMENT_ARRAY_BUFFER, T, gl.STATIC_DRAW); H.skin.n = T.length;
-      const solid = names => { const n = names.reduce((s, k) => s + HUMAN.mesh[k].n, 0), v = new Float32Array(n * 6); let o = 0; for (const k of names) { const m = HUMAN.mesh[k]; for (let i = 0; i < m.n; i++) { v.set(m.P.subarray(i * 3, i * 3 + 3), o); v.set(m.D.subarray(i * 3, i * 3 + 3), o + 3); o += 6; } } const t = HUMAN.tris(names); return { place: list(gl.ARRAY_BUFFER, v, gl.STATIC_DRAW), color: list(gl.ARRAY_BUFFER, HUMAN.paint(names), gl.STATIC_DRAW), tris: list(gl.ELEMENT_ARRAY_BUFFER, t, gl.STATIC_DRAW), n: t.length }; };
-      H.head = solid(HUMAN.HEAD); for (const k of HUMAN.HANDS) H[k] = solid([k]);
+      const list = (type, data, how) => { const b = gl.createBuffer(); gl.bindBuffer(type, b); gl.bufferData(type, data, how); return b; }, T = HUMAN.tris(HUMAN.SKIN), g = HUMAN.mesh.glove, still = new Float32Array(g.n * 6);
+      H.skin = { place: list(gl.ARRAY_BUFFER, HUMAN.total * 24, gl.DYNAMIC_DRAW), color: list(gl.ARRAY_BUFFER, HUMAN.total * 16, gl.DYNAMIC_DRAW), uv: list(gl.ARRAY_BUFFER, HUMAN.places(HUMAN.SKIN), gl.STATIC_DRAW), tris: list(gl.ELEMENT_ARRAY_BUFFER, T, gl.STATIC_DRAW), n: T.length, key: null };
+      for (let i = 0; i < g.n; i++) { still.set(g.P.subarray(i * 3, i * 3 + 3), i * 6); still.set(g.D.subarray(i * 3, i * 3 + 3), i * 6 + 3); }
+      H.glove = { place: list(gl.ARRAY_BUFFER, still, gl.STATIC_DRAW), color: list(gl.ARRAY_BUFFER, HUMAN.paint(['glove']), gl.STATIC_DRAW), uv: list(gl.ARRAY_BUFFER, HUMAN.places(['glove']), gl.STATIC_DRAW), tris: list(gl.ELEMENT_ARRAY_BUFFER, g.tris, gl.STATIC_DRAW), n: g.tris.length };
     }
     for (let i = 0; i < 4; i++) gl.enableVertexAttribArray(i);
     const sheet = document.createElement('canvas'); sheet.width = sheet.height = 1024;
     const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
     for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, k, v);
-    return { gl, canvas, u, parts, H, put, sheet, drawn: '', on: null };
+    return { gl, canvas, prog, u, man, parts, H, put, sheet, drawn: '', on: null };
   }
 
   // The prints on the machine
@@ -344,15 +423,16 @@ const GYM = (() => {
   function draw(ctx, s) {
     if (G && G.gl.isContextLost()) G = null;
     if (!G && !(G = start())) return false;
-    const { gl, canvas, u, parts, H } = G, w = Math.round(s.W * s.r), h = Math.round(s.H * s.r);
+    const { gl, canvas, u, parts, H } = G, P = G.man, w = Math.round(s.W * s.r), h = Math.round(s.H * s.r);
     if (canvas.width < w || canvas.height < h) { canvas.width = Math.max(canvas.width, w); canvas.height = Math.max(canvas.height, h); }
     prints(s.plates, s.pin);
-    gl.viewport(0, canvas.height - h, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, canvas.height - h, w, h);
-    gl.clearColor(0, 0, 0, 0); gl.stencilMask(255); gl.depthMask(true); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
+    gl.clearColor(0, 0, 0, 0); gl.stencilMask(255); gl.depthMask(true); gl.disable(gl.SCISSOR_TEST);
     gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.disable(gl.CULL_FACE); gl.disable(gl.STENCIL_TEST);
     gl.uniform4f(u.uCam, Math.sin(s.yaw * rad), Math.cos(s.yaw * rad), Math.sin(s.tilt * rad), Math.cos(s.tilt * rad)); gl.uniform3f(u.uTurn, ...s.turn); gl.uniform1f(u.uFar, 760);
     gl.uniform4f(u.uFit, 2 * s.S / s.W, 2 * s.S / s.H, 2 * s.ox / s.W - 1, 1 - 2 * s.oy / s.H);
-    const y1 = (s.yaw - 38) * rad; gl.uniform3f(u.uSun, Math.sin(y1) * .62, .95, Math.cos(y1) * .62); gl.uniform4f(u.uFlat, 0, 0, 0, 0); gl.uniform1f(u.uShadow, 0); gl.uniform1f(u.uGrow, 0);
+    const y1 = (s.yaw - 38) * rad;
+    if (P) { const q = P.u; gl.useProgram(P.prog); gl.uniform4f(q.uCam, Math.sin(s.yaw * rad), Math.cos(s.yaw * rad), Math.sin(s.tilt * rad), Math.cos(s.tilt * rad)); gl.uniform3f(q.uTurn, ...s.turn); gl.uniform1f(q.uFar, 760); gl.uniform4f(q.uFit, 2 * s.S / s.W, 2 * s.S / s.H, 2 * s.ox / s.W - 1, 1 - 2 * s.oy / s.H); gl.uniform3f(q.uSun, Math.sin(y1) * .62, .95, Math.cos(y1) * .62); gl.useProgram(G.prog); }
+    gl.uniform3f(u.uSun, Math.sin(y1) * .62, .95, Math.cos(y1) * .62); gl.uniform4f(u.uFlat, 0, 0, 0, 0); gl.uniform1f(u.uShadow, 0); gl.uniform1f(u.uGrow, 0);
     let last = null;
     const show = (name, M = ID, tint = null) => { const p = parts[name]; if (last !== p) { last = p; gl.bindBuffer(gl.ARRAY_BUFFER, p.b); [3, 3, 4, 2].reduce((o, n, i) => { gl.vertexAttribPointer(i, n, gl.FLOAT, false, 48, o); return o + n * 4; }, 0); } gl.uniform4f(u.uA, 0, 0, 0, 0); gl.uniformMatrix4fv(u.uM, false, M); gl.uniform4f(u.uTint, ...(tint || [0, 0, 0, -1])); gl.uniform1f(u.uSoft, 0); gl.drawArrays(gl.TRIANGLES, 0, p.n); };
     const rod = (a, b, r, col, r2 = r) => { show0(); gl.uniform4f(u.uA, ...a, r); gl.uniform4f(u.uB, ...b, r2); gl.uniform4f(u.uTint, ...col); gl.uniform1f(u.uSoft, 0); gl.drawArrays(gl.TRIANGLES, 0, parts.unit.n); };
@@ -363,12 +443,23 @@ const GYM = (() => {
       gl.bindBuffer(gl.ARRAY_BUFFER, H.skin.place); gl.bufferSubData(gl.ARRAY_BUFFER, 0, HUMAN.skin(man.pose));
       if (H.skin.key !== man.key) { H.skin.key = man.key; gl.bindBuffer(gl.ARRAY_BUFFER, H.skin.color); gl.bufferSubData(gl.ARRAY_BUFFER, 0, HUMAN.paint(HUMAN.SKIN, man.work, man.one)); }
     }
-    const skin = (h, M) => {
-      gl.bindBuffer(gl.ARRAY_BUFFER, h.place); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); gl.bindBuffer(gl.ARRAY_BUFFER, h.color); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 16, 0); gl.disableVertexAttribArray(3); gl.vertexAttrib2f(3, -1, -1);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, h.tris); gl.uniform4f(u.uA, 0, 0, 0, 0); gl.uniformMatrix4fv(u.uM, false, M); gl.uniform4f(u.uTint, 0, 0, 0, -1); gl.uniform1f(u.uSoft, 1); gl.drawElements(gl.TRIANGLES, h.n, gl.UNSIGNED_SHORT, 0); gl.enableVertexAttribArray(3); last = null;
-    };
     const four = m => [m[0], m[1], m[2], 0, m[3], m[4], m[5], 0, m[6], m[7], m[8], 0, m[9], m[10], m[11], 1];
-    const person = () => { skin(H.skin, man.world); skin(H.head, mul(man.world, four(man.pose.head))); for (const [k, m] of man.pose.hands) skin(H[k], mul(man.world, four(m))); };
+    const person = shadow => {
+      const q = P.u, use = (h, M) => { gl.uniformMatrix4fv(q.uM, false, M); gl.bindBuffer(gl.ARRAY_BUFFER, h.place); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 24, 0); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 24, 12); gl.bindBuffer(gl.ARRAY_BUFFER, h.color); gl.vertexAttribPointer(2, 4, gl.FLOAT, false, 16, 0); gl.bindBuffer(gl.ARRAY_BUFFER, h.uv); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 8, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, h.tris); };
+      gl.useProgram(P.prog); gl.uniform1f(q.uShadow, shadow); gl.uniform1f(q.uSoft, 0);
+      for (const m of man.pose.gloves) { use(H.glove, mul(man.world, four(m))); gl.drawElements(gl.TRIANGLES, H.glove.n, gl.UNSIGNED_SHORT, 0); }
+      use(H.skin, man.world); const n = HUMAN.solid, k = HUMAN.closed; if (!shadow) { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); } // you never see the inside of his skin
+      gl.drawElements(gl.TRIANGLES, k, gl.UNSIGNED_SHORT, 0);
+      if (!shadow) { gl.cullFace(gl.FRONT); gl.drawElements(gl.TRIANGLES, n - k, gl.UNSIGNED_SHORT, k * 2); gl.cullFace(gl.BACK); } gl.drawElements(gl.TRIANGLES, n - k, gl.UNSIGNED_SHORT, k * 2); // the shorts: first the inside, then the outside
+      gl.disable(gl.CULL_FACE); gl.drawElements(gl.TRIANGLES, H.skin.n - n, gl.UNSIGNED_SHORT, n * 2);
+      if (!shadow) { gl.uniform1f(q.uSoft, 1); gl.depthMask(false); gl.drawElements(gl.TRIANGLES, H.skin.n - n, gl.UNSIGNED_SHORT, n * 2); gl.depthMask(true); } // the thin ends of the hair
+      gl.useProgram(G.prog); last = null;
+    };
+
+    // First from the sun, then the real picture
+    if (man && P.sun) { const t = P.sun; gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D, null); gl.bindFramebuffer(gl.FRAMEBUFFER, t.f); gl.viewport(0, 0, t.size, t.size); gl.disable(gl.BLEND); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT); person(2); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, t.depth); gl.activeTexture(gl.TEXTURE0); gl.enable(gl.BLEND); }
+    if (P) for (const [p, q] of [[P.prog, P.u], [G.prog, u]]) { gl.useProgram(p); gl.uniform1f(q.uSunny, man && P.sun ? 1 : 0); }
+    gl.viewport(0, canvas.height - h, w, h); gl.enable(gl.SCISSOR_TEST); gl.scissor(0, canvas.height - h, w, h); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT | gl.STENCIL_BUFFER_BIT);
 
     const T = 74 / s.plates, py = i => 10 + (s.plates - i + .5) * T + (i <= s.pin ? s.up : 0); // the middle of a plate
     const swing = around(PRESS, turnZ(s.press == null ? REST : s.press)), fly = k => mul(swing, around([42, 0, k * FLY], turnY(k * (s.fly || 0)))), legM = around(KNEE, turnZ(s.leg == null ? 11 : s.leg));
@@ -385,7 +476,7 @@ const GYM = (() => {
       if (s.bar) show('latbar', move(...s.bar)); if (s.curl) show('curlbar', move(...s.curl));
       if (s.strap) show('strap', along(...s.strap));
       if (s.cable) { const [a, b, c] = s.cable, d = sub(b, a), L = len(d), n = unit(d), k = Math.min(L * .4, c || 8); rod(a, add(b, n, -k), .45, C.cable); rod(add(b, n, -k), add(b, n, -k), 1.9, C.plastic); show('link', along(add(b, n, -k), n)); }
-      if (man) person();
+      if (man) person(pass ? 0 : 1);
     };
     // Floor, then the shadow on it (each spot only once), then everything
     if (!s.mini) {
@@ -403,5 +494,5 @@ const GYM = (() => {
   }
   PARTS.nums = m => print(m, [TOWER + 14.72, 47, 7.1], [1.3, 0, -5], [0, 74, 0], 'nums', C.shroud); // on the left cover, right beside the opening, from the first to the last plate
 
-  return { draw, REST, PRESS, GRIP, FLY, FOAMZ, KNEE, ARM, LOW, HIGH, C, ready: () => HUMAN && !!(G || (G = start())) };
+  return { draw, REST, PRESS, GRIP, FLY, FOAMZ, KNEE, ARM, LOW, HIGH, C, waiting: () => waiting > 0, onReady: f => { whenReady = f; }, ready: () => HUMAN && !waiting && !!(G || (G = start())) };
 })();

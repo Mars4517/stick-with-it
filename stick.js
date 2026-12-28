@@ -28,8 +28,8 @@ const STICK = (() => {
   const P = (...p) => Object.assign({}, BASE, ...p);
   const SIT = { hip: [0, 50], lean: -5, leg: { f: [44, 4, 12], toe: 0 } };
   const SEAT = { hip: [0, 58.5], lean: -7, leg: { f: [46, 4, 35], toe: 0, pole: [1, .3, 1.1] } }; // back against the pad, feet beside the rollers
-  const SITFRONT = { hip: [12, 59.5], lean: -5, leg: { f: [54, 4, 27], toe: 0, pole: [1, .3, .5] } }; // on the front half of the seat, under the high pulley
-  const PREACH = { hip: [20, 59.5], lean: 14, head: 8, leg: { f: [54, 4, 35], toe: 0, pole: [1, .3, .8] } }; // chest against the arm pad
+  const SITFRONT = { hip: [12, 59.7], lean: -5, leg: { f: [56.5, 4, 27], toe: 0, pole: [1, .3, .5] } }; // on the front half of the seat, under the high pulley
+  const PREACH = { hip: [19.7, 59.5], lean: 14, head: 8, leg: { f: [54, 4, 35], toe: 0, pole: [1, .3, .8] } }; // chest against the arm pad
   const HANG = { hip: [0, 103], lean: 0, arm: { u: [-4, 14], f: [88, 4] } };
   const RAIL = { h: [31, 111, 26], pole: [-.6, -1, .4] }; // hands on the ends of the two arm pads
 
@@ -44,6 +44,7 @@ const STICK = (() => {
     press: (p, k, f) => { const a = pressTurn(k), x = GYM.GRIP[0] - GYM.PRESS[0], y = GYM.GRIP[1] - GYM.PRESS[1]; p.arm = { ...p.arm, h: [GYM.PRESS[0] + x * cos(a) - y * sin(a) - f.at, GYM.PRESS[1] + y * cos(a) + x * sin(a), 30] }; },
     fly: (p, k, f) => { const a = flyTurn(k), r = GYM.FOAMZ - GYM.FLY, x = 42.8 + r * sin(a) - 9.6 * cos(a), z = GYM.FLY + r * cos(a) + 9.6 * sin(a); p.arm = { ...p.arm, h: [x - f.at, 135, z] }; },
   };
+  const onPad = off => ({ flat: [.719, -.695, 0], y: [.695, .719, 0], off }), hipHand = { flat: [0, -.1, 1], y: [.86, -.5, 0], off: 3 }; // a flat hand on the slanted arm pad, and the left hand on his hip
   const onHip = { h: [3, 94, 20], pole: [-.3, 0, 1] };
 
   // at = how far from the machine, face = 0 away from it, 180 toward it, 90 toward you. cam = [turn, tilt].
@@ -145,19 +146,19 @@ const STICK = (() => {
     pullthrough: { at: 66, face: 0, cam: [24, 10], work: ['glutes', 'hams'], cable: ['low', 'hands'], grip: 'v', first: 'down', between: true,
       a: P({ hip: [2, 89], lean: -2, leg: { f: [0, 4, 19], toe: 0 }, arm: { h: [11, 80, 5], pole: [-1, 0, .6] } }),
       b: P({ hip: [-24, 79], lean: 60, head: -8, leg: { f: [0, 4, 19], toe: 0 }, arm: { h: [-7, 50, 5], pole: [1, 0, .6] } }) },
-    legext: { hand: 'fwd', m: true, held: 'rolls', pad: true, at: 50, face: 0, cam: [28, 12], loop: 'hold', legs: 'R', work: ['quads'], lift: 34,
-      a: P(SIT, { hip: [0, 58.5], lean: -10, leg: { t: [86, 6], k: [-8, 2], toe: 12 }, arm: { h: [3, 50, 20], pole: [-1, 0, .5] } }),
-      b: P(SIT, { hip: [0, 58.5], lean: -10, leg: { t: [86, 6], k: [79, 2], toe: 0 }, arm: { h: [3, 50, 20], pole: [-1, 0, .5] } }) },
-    legcurl: { hand: { R: 'down', L: 'open' }, m: true, held: 'rolls', pad: true, at: 100, side: 45, face: 180, cam: [52, 11], loop: 'hold', legs: 'R', one: 'R', work: ['hams'], lift: 34, // upright beside the arm pad, the leg nearest to it works
+    legext: { hand: 'fwd', m: true, held: 'rolls', pad: true, at: 52.5, face: 0, cam: [28, 12], loop: 'hold', legs: 'R', work: ['quads'], lift: 34,
+      a: P(SIT, { hip: [0, 58.7], lean: -13, leg: { t: [86, 6], k: [-1, 2], toe: 6 }, arm: { h: [3, 50, 20], pole: [-1, 0, .5] } }),
+      b: P(SIT, { hip: [0, 58.7], lean: -13, leg: { t: [86, 6], k: [79, 2], toe: 0 }, arm: { h: [3, 50, 20], pole: [-1, 0, .5] } }) },
+    legcurl: { hand: { R: onPad(2.2), L: hipHand }, m: true, held: 'rolls', pad: true, at: 100, side: 45, face: 180, cam: [52, 11], loop: 'hold', legs: 'R', one: 'R', work: ['hams'], lift: 34, // upright beside the arm pad, the leg nearest to it works
       a: P({ hip: [0, 89], lean: 5, armR: { h: [14, 90, 26], pole: [-1, 0, .3] }, armL: onHip, legL: { f: [-3, 4, 11], toe: 0 }, legR: { t: [12, 9], k: [10, 3], toe: 0 } }),
       b: P({ hip: [0, 89], lean: 7, armR: { h: [14, 90, 26], pole: [-1, 0, .3] }, armL: onHip, legL: { f: [-3, 4, 11], toe: 0 }, legR: { t: [10, 9], k: [-92, 8], toe: 10 } }) },
-    kickback: { hand: 'down', m: true, held: 'strap', pad: true, at: 160, face: 180, cam: [24, 10], one: 'L', work: ['glutes'], cable: ['low', 'ankleL'], grip: 'strap',
+    kickback: { hand: onPad(1.2), m: true, held: 'strap', pad: true, at: 160, face: 180, cam: [24, 10], one: 'L', work: ['glutes'], cable: ['low', 'ankleL'], grip: 'strap',
       a: P({ lean: 55, head: -14, hip: [-3, 89.4], arm: { h: [58, 72, 14], pole: [-.4, -1, .4] }, legR: { f: [0, 4, 9], toe: 0 }, legL: { t: [22, 3], k: [0, 2], toe: -10 } }),
       b: P({ lean: 57, head: -14, hip: [-3, 89.4], arm: { h: [58, 72, 14], pole: [-.4, -1, .4] }, legR: { f: [0, 4, 9], toe: 0 }, legL: { t: [-30, 3], k: [-42, 2], toe: -6 } }) },
-    abduction: { hand: { R: 'down', L: 'open' }, m: true, held: 'strap', pad: true, at: 108, side: 38, face: 180, cam: [74, 11], one: 'L', work: ['outerhip'], cable: ['low', 'ankleL'], grip: 'strap',
+    abduction: { hand: { R: onPad(3.1), L: hipHand }, m: true, held: 'strap', pad: true, at: 108, side: 38, face: 180, cam: [74, 11], one: 'L', work: ['outerhip'], cable: ['low', 'ankleL'], grip: 'strap',
       a: P({ armR: { h: [13, 82, 19], pole: [-1, 0, .3] }, armL: onHip, legR: { f: [0, 4, 6], toe: 0 }, legL: { t: [10, -6], k: [8, -8], toe: 5 } }),
       b: P({ armR: { h: [13, 82, 19], pole: [-1, 0, .3] }, armL: onHip, legR: { f: [0, 4, 6], toe: 0 }, legL: { t: [4, 36], k: [2, 34], toe: 5 } }) },
-    adduction: { hand: { R: 'down', L: 'open' }, m: true, held: 'strap', pad: true, at: 108, side: 54, face: 180, cam: [74, 11], one: 'R', work: ['inner'], cable: ['low', 'ankleR'], grip: 'strap',
+    adduction: { hand: { R: onPad(4.4), L: hipHand }, m: true, held: 'strap', pad: true, at: 108, side: 54, face: 180, cam: [74, 11], one: 'R', work: ['inner'], cable: ['low', 'ankleR'], grip: 'strap',
       a: P({ armR: { h: [13, 84, 34], pole: [-1, 0, .3] }, armL: onHip, legL: { f: [0, 4, 7], toe: 0 }, legR: { t: [6, 26], k: [4, 24], toe: 5 } }),
       b: P({ armR: { h: [13, 84, 34], pole: [-1, 0, .3] }, armL: onHip, legL: { f: [0, 4, 7], toe: 0 }, legR: { t: [12, -10], k: [10, -12], toe: 5 } }) },
     calf: { at: 58, face: 180, cam: [22, 9], loop: 'hold', work: ['calves'], cable: ['low', 'hands'], grip: 'bar',
@@ -204,10 +205,10 @@ const STICK = (() => {
     seatcrunch: { at: 42, face: 0, cam: [28, 10], work: ['abs'], gear: ['seat', 'back', 'abstrap'], cable: [[20, 126, 0], 'neck'],
       a: P(SIT, { lean: -5, bend: 2, head: 8, arm: { c: [11, -7, 8], pole: [-.2, -1, .6] } }),
       b: P(SIT, { lean: 6, bend: 48, head: 10, arm: { c: [11, -7, 8], pole: [-.2, -1, .6] } }) },
-    kneeraise: { hand: 'up', m: true, held: 'posts', at: -22, side: -55, face: 270, cam: [124, 11], work: ['abs'],
+    kneeraise: { hand: 'up', m: true, held: 'posts', at: -22, side: -55, face: 270, cam: [146, 13], work: ['abs'],
       a: P(HANG, { leg: { t: [3, 2], k: [-14, 0], toe: 40 } }),
       b: P(HANG, { lean: -2, leg: { t: [108, 3], k: [12, 0], toe: 40 } }) },
-    legraise: { hand: 'up', m: true, held: 'posts', at: -22, side: -55, face: 270, cam: [124, 11], work: ['abs'],
+    legraise: { hand: 'up', m: true, held: 'posts', at: -22, side: -55, face: 270, cam: [146, 13], work: ['abs'],
       a: P(HANG, { leg: { t: [3, 2], k: [-6, 0], toe: 40 } }),
       b: P(HANG, { lean: -2, leg: { t: [90, 3], k: [82, 0], toe: 40 } }) },
     twistraise: { hand: 'up', m: true, held: 'posts', at: -22, side: -55, face: 270, cam: [160, 14], work: ['abs', 'obliques'], loop: 'sides',
@@ -236,7 +237,7 @@ const STICK = (() => {
     legswing: { hand: 'down', m: true, at: -22, side: -124, face: 90, cam: [152, 10], one: 'L', work: ['outerhip', 'inner'], loop: 'swing',
       a: P({ arm: RAIL, legR: { f: [0, 4, 6], toe: 0 }, legL: { t: [20, -24], k: [14, -24], toe: 5 } }),
       b: P({ arm: RAIL, legR: { f: [0, 4, 6], toe: 0 }, legL: { t: [6, 40], k: [4, 38], toe: 5 } }) },
-    toetouch: { at: 60, face: 0, cam: [22, 10], work: ['hams'], loop: 'reach',
+    toetouch: { at: 60, face: 0, cam: [-28, 10], work: ['hams'], loop: 'reach',
       a: P({ leg: { f: [0, 4, 9], toe: 0 }, arm: { h: [9, 79, 20], pole: [-1, 0, .3] } }),
       b: P({ hip: [-12, 87], lean: 88, bend: 38, head: 22, leg: { f: [0, 4, 9], toe: 0 }, arm: { h: [18, 17, 10], pole: [-1, 0, .3] } }) },
     armacross: { at: 60, face: 0, cam: [62, 14], one: 'R', work: ['reardelt'], loop: 'stretch',
@@ -443,6 +444,7 @@ const STICK = (() => {
   }
 
   function draw(ctx, W, H, id, time, o = {}) {
+    if (!FLAT.has(id) && GYM.waiting()) { ctx.clearRect(0, 0, W, H); return moment(id, time).cue; }
     if (!FLAT.has(id) && GYM.ready()) { ctx.clearRect(0, 0, W, H); const cue = scene(ctx, W, H, id, time, o); if (cue >= 0) return cue; }
     const f = FIG[id], now = moment(id, time), j = solve(now.pose), w = worldOf(f), cam = camera(f, W, H, o), box = frame(id, o.mini);
     const S = Math.min(W / box.w, H / box.h), ox = (W - box.w * S) * (o.mini ? .5 : .24) - box.x * S, oy = (H + box.h * S) / 2 + box.y * S;
@@ -609,7 +611,7 @@ const STICK = (() => {
     paint(performance.now());
   }
   function loop(t) { if (live.length && document.visibilityState === 'visible') paint(Math.max(t, began)); requestAnimationFrame(loop); }
-  requestAnimationFrame(loop);
+  requestAnimationFrame(loop); GYM.onReady(() => scan());
   addEventListener('resize', () => scan());
   addEventListener('pointerdown', e => { if (e.target.matches('canvas.fig:not(.still)')) { drag = [e.clientX, e.clientY, turned, tilted]; e.target.setPointerCapture(e.pointerId); } });
   addEventListener('pointermove', e => { if (drag) { turned = drag[2] - (e.clientX - drag[0]) * .6; tilted = drag[3] + (e.clientY - drag[1]) * .25; } });

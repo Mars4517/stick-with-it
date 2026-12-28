@@ -1,5 +1,5 @@
 // Runs beside the app: makes it open without internet, and shows the reminders.
-const CACHE = 'stick-6', DATA = 'stick-data';
+const CACHE = 'stick-7', DATA = 'stick-data';
 const FILES = ['./', 'app.js', 'plans.js', 'body.js', 'human.js', 'gym.js', 'stick.js', 'remind.js', 'manifest.webmanifest', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
